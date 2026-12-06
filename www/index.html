@@ -909,7 +909,7 @@ function normalize(o){const d=newState(),s=Object.assign(newState(),o||{});for(c
  s.cor=Object.assign(d.cor,(o&&o.cor&&typeof o.cor==='object')?o.cor:{});if(!s.cor.up||typeof s.cor.up!=='object')s.cor.up={};if(!Array.isArray(s.cor.ms))s.cor.ms=[];
  if(!s.runes||!Array.isArray(s.runes.inv)||!Array.isArray(s.runes.grid)||s.runes.grid.length!==9)s.runes=d.runes;s.runes.inv=s.runes.inv.filter(x=>x&&RUNE[x.t]);s.runes.grid=s.runes.grid.map(x=>x&&RUNE[x.t]?x:null);
  if(!s.soc||typeof s.soc!=='object')s.soc=d.soc;if(!Array.isArray(s.friends))s.friends=[];if(!Array.isArray(s.fus))s.fus=[];s.fus=s.fus.filter(f=>f&&PETS[f.a]&&PETS[f.b]);for(const k of ['bes','trial'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};if(!Array.isArray(s.besClaim))s.besClaim=[];
- for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
+ for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
  for(const k of ['races','bag','petEq','eggs','incub','skOrder'])if(!Array.isArray(s[k]))s[k]=[];if(!Array.isArray(s.mine.exp))s.mine.exp=[];if(!Array.isArray(s.autoSalv))s.autoSalv=d.autoSalv;
  if(!s.mine.maxDepth||s.mine.maxDepth<s.mine.depth)s.mine.maxDepth=s.mine.depth;if(!MZ[s.mine.zone])s.mine.zone='copper';
  if(s.race&&!RACES[s.race])s.race='human';const fix=it=>{if(it&&it.sk&&(!SKILLS[it.sk.id]||SKILLS[it.sk.id].p||!(it.sk.lv>0)))it.sk=null;if(it&&it.u&&!UNIQ[it.u])it.u=null;if(it&&(it.set==null||!SETS[it.set]))it.set=null;return it};s.bag=s.bag.filter(Boolean).map(fix);for(const k of SLOTS)fix(s.equip[k]);
@@ -1078,7 +1078,7 @@ function itemStats(it,ctx){
 }
 // 寵物進化：30 級＋5 星後可進化，出戰效果 ×1.5、收藏被動 ×2、等級上限 50
 const pmax=p=>p&&p.evo?B.petMaxEvo:B.petMax;
-const petScale=p=>(1+.05*(p.lv-1))*(1+.25*(p.star-1))*(p.evo?1.5:1);
+const petScale=p=>(1+.05*(p.lv-1))*(1+.25*(p.star-1))*(p.evo?1.5:1)*(p.shiny?1.25:1);
 const evoCost=id=>{const m=B.evoRM[PETS[id].r]||1;return{fos:B.evoFos*m,ess:B.evoEss*m}};
 // 化石研究所：用化石復原指定區域、指定種類的寵物蛋（越後面的區域越貴）
 const labCost=(zi,r)=>Math.ceil(B.labCost[r]*(1+.3*zi));
@@ -1118,6 +1118,7 @@ function calcStats(eq){
  if(P.ks.has('luck'))P.crit+=.15; if(P.ks.has('minerage'))P.mine+=.25;
  const mp=S.markUp.pow||0;P.atkP+=.05*mp;P.hpP+=.05*mp;
  P.mine+=.4*su('vein');P.drop+=.15*su('loot');P.rarity+=.03*su('loot');
+ legStats(P);
  const sm=B.soulMult(S.soulTotal),L=S.level;
  const ba=8+2*L+fa,mr=P.ks.has('minerage')?1+S.mine.pick*(U.has('dwarfpick')?.08:.04):1;
  P.atk=ba*mr*Math.max(.1,1+P.atkP)*(1+.08*S.train.atk)*sm*(S.race==='slime'?1+Math.min(1,S.slimeKills*.0002):1);
@@ -1159,8 +1160,8 @@ function spawn(){
   if(s>=5&&r<.015*(evOn('mimic')?3:1)){kind='mimic';n='📦 寶箱怪';hp*=5;atk*=1.5;feed('📦 那個寶箱…剛剛動了一下？');cl('fx','📦 一個寶箱突然長出了牙齒！')}
   else if(s>=3&&r<.015*(evOn('mimic')?3:1)+.01*(evOn('gob')?3:1)){kind='gob';n='🌟 金色哥布林';hp*=2;atk=0;feed('🌟 金色哥布林！8 秒內打倒牠！');cl('fx','🌟 金色哥布林出現了，牠抱著錢準備逃跑！')}
   else if(s>=8&&r<.145){kind='elite';hp*=3;atk*=1.3;const ks=Object.keys(ELITE);aff.push(pickA(ks));if(s>=40){let k;do{k=pickA(ks)}while(aff.includes(k));aff.push(k)}n='⭐ '+n;if(aff.includes('armor'))res=Object.assign({},res,{phys:(res.phys||0)+.4})}
-  else if(s>=15&&r<.148){const l=legOf(zi);kind='legend';base=l.n;n='🌟 傳說・'+l.n;hp*=25;atk*=1.8;feed(`🌟 傳說徘徊者「${l.n}」出現了！`);cl('fx',`🌟 傳說徘徊者 <b>${l.n}</b> 出現了！打倒牠必定掉落傳說以上裝備`);fxBanner('🌟 傳說徘徊者・'+l.n,'leg')}
-  else if(r<.158){kind='var';n='✨ 彩色'+n;hp*=4;feed('✨ 稀有的彩色變種！');cl('fx',`✨ 稀有的彩色變種 <b>${esc(n)}</b> 出現了！`)}}
+  else if(s>=15&&r<.145+.003*legRate()){const l=legOf(zi);kind='legend';base=l.n;n='🌟 傳說・'+l.n;hp*=25;atk*=1.8;feed(`🌟 傳說徘徊者「${l.n}」出現了！`);cl('fx',`🌟 傳說徘徊者 <b>${l.n}</b> 出現了！打倒牠必定掉落傳說以上裝備`);fxBanner('🌟 傳說徘徊者・'+l.n,'leg')}
+  else if(r<.145+.003*legRate()+.01*legRate()){kind='var';n='✨ 彩色'+n;hp*=4;feed('✨ 稀有的彩色變種！');cl('fx',`✨ 稀有的彩色變種 <b>${esc(n)}</b> 出現了！`)}}
  C.e=mkEnemy(n+(cyc?` ·第${cyc+1}輪`:''),kind,hp,atk,aff,res,cyc,boss,zi);
  {const sp=kind==='mimic'?'mimic':kind==='gob'?'gob':kind==='legend'?'leg:'+base:zi+':'+base;C.e.sp=sp;C.e.bl=besLv(sp);C.e.bw=C.e.bl>=5?BES[sp].w:null;if(C.e.bl>=5&&boss){C.e.hp=C.e.maxHp*=.9}}
  cl(kind==='elite'||boss?'fx':'en',`${boss?'👑 首領':kind==='elite'?'⭐ 菁英':'👣'} <b>${esc(C.e.n)}</b> 出現了（生命 ${fmt(hp)}${aff.length?'，詞綴：'+aff.map(a=>ELITE[a].n).join(' '):''}）`);
@@ -1359,8 +1360,8 @@ function killEnemy(){
  evAdd(1+((e.kind==='gob'&&evOn('gob'))||(e.kind==='mimic'&&evOn('mimic'))?20:0)+(e.boss&&evOn('xp')?10:0)+(e.kind==='elite'&&evOn('mine')?5:0));
  if(e.kind==='gob'){const gb=Math.max(g*100,S.rate.g*120);S.gold+=gb;S.st.gobs++;feed(`🌟 金色哥布林爆出 ${fmt(gb)} 金幣！`);cl('loot',`🌟 金色哥布林爆出 <b>${fmt(gb)}</b> 金幣！`)}
  if(e.kind==='elite')S.st.elites++;
- if(e.kind==='legend'){S.st.legends=(S.st.legends||0)+1;const gm=10+Math.floor(s/5);S.ore.gem+=gm*off;dropItem(true,4,null);runeGive();feed(`🌟 擊敗傳說徘徊者！💎+${gm}`);cl('loot',`🌟 擊敗傳說徘徊者 ${esc(e.n)}：💎 +${gm}、傳說以上裝備、符文`)}
- if(e.kind==='var'){S.st.vars=(S.st.vars||0)+1;S.ore.gem+=1*off;if(R()<.5*off)dropItem(false,2,null)}
+ if(e.kind==='legend'){S.st.legends=(S.st.legends||0)+1;legGain(e.sp.slice(4),off);const gm=10+Math.floor(s/5);S.ore.gem+=gm*off;dropItem(true,4,null);runeGive();feed(`🌟 擊敗傳說徘徊者！💎+${gm}`);cl('loot',`🌟 擊敗傳說徘徊者 ${esc(e.n)}：💎 +${gm}、傳說以上裝備、符文`)}
+ if(e.kind==='var'){S.st.vars=(S.st.vars||0)+1;varGain(e);S.ore.gem+=1*off;if(R()<.5*off)dropItem(false,2,null)}
  if(e.aff.includes('split')){for(let i=0;i<2;i++)C.queue.push(mkEnemy('🐣 小'+e.n.replace('⭐ ',''),'norm',e.maxHp*.3,e.atk*.5,[],e.res,e.cyc,false,e.zi));cl('fx',`🐣 ${esc(e.n)} 分裂成了兩隻！`)}
  if(e.boss&&has('thorns'))S.st.thornBoss++;
  if(e.sp){if(!S.bes)S.bes={};const l0=besLv(e.sp);S.bes[e.sp]=(S.bes[e.sp]||0)+1;if(besLv(e.sp)>l0){recalc();if(!C.off)log(`📕 圖鑑研究：${BES[e.sp].n} 升到 Lv.${besLv(e.sp)}${besLv(e.sp)>=5?`（揭露弱點：${EL[BES[e.sp].w].join('')}）`:''}`,'ac')}}
@@ -2030,7 +2031,7 @@ function petCard(id,mode){const pd=PETS[id],o=S.pets[id];
  if(!o)return`<div class="pc no"><div class="em">❔</div><b>？？？</b><div class="sm mu">${pd.z<0?'來源：'+pd.src:'出沒：'+ZONES[pd.z].n+'（'+PRAR[pd.r].src+'）'}</div></div>`;
  const sc=petScale(o),eff=pd.atk?`每 ${pd.atk.cd} 秒造成 ${pct(pd.atk.m*sc)} 攻擊${EL[pd.atk.el][1]}傷${pd.atk.poison?`＋${pd.atk.poison} 層毒`:''}${pd.atk.stun?'＋暈眩':''}${pd.atk.ls?'＋吸血':''}${pd.atk.burn?'＋點燃':''}`:pd.abil?pd.d:pd.angel?`復活冷卻 ${(120/sc).toFixed(0)} 秒`:Object.entries(pd.st).map(([k,v])=>`${STATN[k]} +${k==='poisonCap'?(v*sc).toFixed(1):pct(v*sc,1)}`).join('、');
  const eq=S.petEq.includes(id),req=B.petReq(o.lv),pm=(1+.25*(o.star-1))*(o.evo?2:1),pas=pd.pas?Object.entries(pd.pas).map(([k,v])=>`${STATN[k]||k} +${k==='poisonCap'?(v*pm).toFixed(1):pct(v*pm,1)}`).join('、'):'';
- return`<div class="pc" style="border-color:${PRAR[pd.r].c}"><div class="em">${pd.e}${o.evo?'<span style="font-size:16px">✨</span>':''}</div><b style="color:${PRAR[pd.r].c}">${o.evo?'進化・':''}${pd.n}</b><div class="sm mu">${PFAM[pd.f][0]} ${PFAM[pd.f][1]}・${PRAR[pd.r].n}</div><div class="sm">${'★'.repeat(o.star)}${'☆'.repeat(5-o.star)} Lv.${o.lv}/${pmax(o)}</div>
+ return`<div class="pc" style="border-color:${PRAR[pd.r].c}"><div class="em"${o.shiny?' style="filter:hue-rotate(160deg) saturate(1.8) drop-shadow(0 0 6px #ff8ad8)"':''}>${pd.e}${o.evo?'<span style="font-size:16px">✨</span>':''}</div><b style="color:${PRAR[pd.r].c}">${o.shiny?'🌈 彩色・':''}${o.evo?'進化・':''}${pd.n}</b><div class="sm mu">${PFAM[pd.f][0]} ${PFAM[pd.f][1]}・${PRAR[pd.r].n}</div><div class="sm">${'★'.repeat(o.star)}${'☆'.repeat(5-o.star)} Lv.${o.lv}/${pmax(o)}</div>
  <div class="bar pt" style="height:12px;margin:4px 0"><i style="width:${o.lv>=pmax(o)?100:o.xp/req*100}%"></i></div><div class="sm">出戰：${eff}</div>${pas?`<div class="sm gd">收藏被動：${pas}</div>`:''}
  <div class="row" style="justify-content:center;margin-top:6px">${eq?`<button data-a="petOff" data-v="${id}">休息</button>`:`<button data-a="petOn" data-v="${id}" ${S.petEq.length>=petSlots()?'disabled':''}>出戰</button>`}<button data-a="feedLv" data-v="${id}" ${S.ore.fos<1||o.lv>=pmax(o)?'disabled':''} title="餵到升下一級">🦴 升 1 級${o.lv<pmax(o)?` (${fosToLevel(id)})`:''}</button><button data-a="feedMax" data-v="${id}" ${S.ore.fos<1||o.lv>=pmax(o)?'disabled':''} title="有多少餵多少，最多到滿級">🦴 全部</button></div>${o.evo?'':(()=>{const c=evoCost(id),ready=o.lv>=B.petMax&&o.star>=5;return`<div class="sm" style="margin-top:6px">${ready?'':`<span class="mu">進化條件：Lv.${B.petMax}＋5 星（目前 Lv.${o.lv}、${o.star} 星）</span><br>`}<button data-a="evo" data-v="${id}" ${ready&&canPay(c)?'class="pri"':'disabled'}>✨ 進化 ${costStr(c)}</button></div>`})()}</div>`}
 function vLab(){const zn=Math.min(10,Math.max(1,Math.ceil(S.bestStage/10)));if(labZone>=zn)labZone=zn-1;
@@ -2192,7 +2193,38 @@ function vRune(){const r=S.runes,rc=runeCalc();const cell=i=>{const x=r.grid[i];
  <details class="sm"><summary>連動一覽</summary>${RLINK.map(L=>`<div>${L.n}：${RUNE[L.a].n}＋${RUNE[L.b].n} 相鄰 → ${Object.entries(L.st).map(([k,v])=>`${STATN[k]||k} +${pct(v,1)}`).join('、')}</div>`).join('')}</details>
  <h3>符文背包（${r.inv.length}/40）</h3><div class="row" style="flex-wrap:wrap;gap:4px">${inv.map(({x,i})=>`<button data-a="rPut" data-v="${i}" style="padding:4px 8px">${RUNE[x.t].i} ${RUNE[x.t].n} Lv.${x.l+1}</button>`).join('')||'<span class="mu sm">還沒有符文</span>'}</div>
  <div class="row"><button data-a="rMerge">🔁 自動合成（3 合 1）</button></div></div>`}
-function vAbyss(){return vTrial()+vCor()+vRune()+vBes()}
+
+// ===== v16.4：傳說圖鑑與彩色變種圖鑑 =====
+// 傳說專屬素材：擊敗傳說徘徊者必定掉 1 個（離線時依離線效率機率掉落），用來升級「傳說祝福」（永久、轉生保留）
+const LEGM={'森林古樹':{m:'🌳 古樹之心',st:'hpP',v:.04,d:'生命'},'翡翠巨龍':{m:'🟩 翡翠龍鱗',st:'dr',v:.02,d:'受到傷害減少'},'魔王法師':{m:'📜 魔王魔典頁',st:'skillDmg',v:.06,d:'技能傷害'},'紫晶魔龍':{m:'🟪 紫晶龍角',st:'critDmg',v:.08,d:'暴擊傷害'},'虛空之眼':{m:'👁️ 虛空眼核',st:'legRate',v:.1,d:'傳說與彩色變種出現率'}};
+const LEGC=[1,2,3,5,8];// 升到第 1～5 級各需要幾個素材
+const legLv=n=>(S.leg&&S.leg.lv&&S.leg.lv[n])||0,legKills=n=>(S.leg&&S.leg.k&&S.leg.k[n])||0,legMat=n=>(S.leg&&S.leg.m&&S.leg.m[n])||0;
+const legAll=()=>LEG.every(l=>legKills(l.n)>0),legMax=()=>LEG.every(l=>legLv(l.n)>=5);
+function legStats(P){for(const n in LEGM){const l=legLv(n),x=LEGM[n];if(!l)continue;if(x.st==='legRate')continue;P[x.st]=(P[x.st]||0)+x.v*l}
+ if(legAll()){P.atkP=(P.atkP||0)+.1;P.hpP=(P.hpP||0)+.1}if(legMax()){P.atkP=(P.atkP||0)+.15;P.hpP=(P.hpP||0)+.15}}
+const legRate=()=>1+LEGM['虛空之眼'].v*legLv('虛空之眼');
+function legGain(n,off){if(!S.leg||typeof S.leg!=='object')S.leg={};for(const q of['k','m','lv'])if(!S.leg[q]||typeof S.leg[q]!=='object')S.leg[q]={};S.leg.k[n]=(S.leg.k[n]||0)+1;const first=S.leg.k[n]===1;if(R()<(off||1)){S.leg.m[n]=(S.leg.m[n]||0)+1;if(LEGM[n])cl('loot',`🌟 獲得傳說素材 ${LEGM[n].m}`)}
+ if(first&&!C.off){log(`📗 傳說圖鑑：第一次擊敗 ${n}！`,'gd');if(legAll())log('🏆 稱號「傳說獵人」：五隻傳說都擊敗過，攻擊、生命 +10%','gd')}}
+// 彩色變種圖鑑：每區 5 種一般怪（原本 3 種＋新增 2 種），遇到並打倒彩色版就點亮；集滿一區可領彩色寵物
+const varKey=(zi,n)=>zi+':'+n,varSeen=k=>!!(S.varS&&S.varS[k]);
+const varZoneDone=zi=>zMons(zi).every(n=>varSeen(varKey(zi,n)));
+function varGain(e){if(e.zi==null||e.zi<0)return;const base=String(e.sp||'').split(':').slice(1).join(':');if(!base)return;S.varS=S.varS||{};const k=varKey(e.zi,base);if(!S.varS[k]){S.varS[k]=1;if(!C.off)log(`🌈 彩色圖鑑：點亮 ${base}${varZoneDone(e.zi)?`，${ZONES[e.zi].n} 集滿了！可以領彩色寵物`:''}`,'ac')}}
+// 彩色寵物：效果 ×1.25
+function vColl(){const lg=LEG.map(l=>{const n=l.n,x=LEGM[n],lv=legLv(n),k=legKills(n),m=legMat(n),c=LEGC[lv];
+  return`<div class="it" style="border-left-color:${k?'#ffd34d':'#444'}"><div class="nm">${k?monSprite(n,'gi-s'):'❔'} ${k?n:'？？？'} <span class="sm">Lv.${lv}/5</span></div>
+  <div class="sm mu">擊敗 ${k} 次｜${x.m} ×${m}</div><div class="sm">${x.d} +${pct(x.v*lv)}${lv<5?`（下一級 +${pct(x.v*(lv+1))}）`:''}</div>
+  ${lv<5?`<button data-a="legUp" data-v="${n}" ${m>=c?'':'disabled'} style="margin-top:4px">升級（${x.m} ×${c}）</button>`:'<div class="sm gd">已滿級</div>'}</div>`}).join('');
+ const zr=Math.min(10,Math.ceil(S.bestStage/10));
+ const vz=[...Array(10).keys()].map(zi=>{const ms=zMons(zi),got=ms.filter(n=>varSeen(varKey(zi,n))).length,done=got===ms.length,cl=(S.varC||{})[zi];
+  return`<div class="it" style="border-left-color:${done?'#ff8ad8':'#444'}"><div class="nm">${zi+1}. ${zi<zr?ZONES[zi].n:'？？？'} <span class="sm">${got}/${ms.length}</span></div>
+  <div class="row" style="gap:2px;flex-wrap:wrap">${ms.map(n=>varSeen(varKey(zi,n))?`<span title="${n}">${monSprite(n,'gi-s var')}</span>`:`<span class="mu" title="還沒遇過彩色版">❔</span>`).join('')}</div>
+  ${cl?'<div class="sm gd">✅ 已領取彩色寵物</div>':done?`<button class="pri" data-a="varClaim" data-v="${zi}" style="margin-top:4px">🌈 領取彩色寵物</button>`:'<div class="sm mu">集滿可領：這區的寵物之一變成彩色（效果 ×1.25）</div>'}</div>`}).join('');
+ return`<div class="card"><h2>🌟 傳說圖鑑</h2><p class="sm mu">第 15 關起，一般怪有極小機率換成傳說徘徊者（60 秒內沒打倒就會離開）。打倒必掉傳說裝備和專屬素材，用素材升級永久的傳說祝福（轉生保留）。</p>
+ <div class="sm">${legAll()?'<b class="gd">🏆 傳說獵人</b>：攻擊、生命 +10%':'🏆 五隻都擊敗過：攻擊、生命 +10%'}｜${legMax()?'<b class="gd">👑 傳說之主</b>：再 +15%':'👑 五隻都升到 Lv.5：再 +15%'}</div>
+ <div class="items" style="margin-top:8px">${lg}</div></div>
+ <div class="card"><h2>🌈 彩色變種圖鑑</h2><p class="sm mu">一般怪有 1% 機率是彩色變種（金幣、經驗 ×5）。打倒就會在這裡點亮，集滿一個區域的 5 種，就能把那一區的一隻寵物變成彩色（效果 ×1.25，沒有的會直接給你）。已點亮 ${Object.keys(S.varS||{}).length}/50。</p>
+ <div class="items" style="margin-top:8px">${vz}</div></div>`}
+function vAbyss(){return vTrial()+vCor()+vRune()+vBes()+vColl()}
 // ---- 公會分頁 ----
 function vGuild(){const on=SOC.st==='ok',ro=SOC.ro,r=raidMine(),tot=raidTotal(),st=raidStage(tot),g=guildOf();
  const head=`<div class="card"><h2>🤝 公會與共鬥</h2>${on?`<p class="sm">${ro?`<span class="bad">👀 唯讀：${esc(SOC.msg||'你目前的分享權限只能觀看')}。請作品擁有者在分享選單把你設成 Contributor（同組織）或用 email 邀請成 Editor（組織外）。</span>`:`<span class="gd">● 已連線</span>${SOC.backend==='firebase'?'（App 伺服器）':''}，和所有玩家共享。`}${SOC.msg&&!ro?` <span class="mu">（${esc(SOC.msg)}）</span>`:''}</p>`:`<p class="sm bad">${SOC.msg?esc(SOC.msg)+'。':''}多人功能需要在 Claude 網頁版登入後開啟，或在 App 版填入 Firebase 設定（見 App 說明文件）。沒有連線時，世界首領可以單人打，好友卡和禮物碼也照樣能用。</p>`}
@@ -2296,6 +2328,10 @@ function multi(fn,probe,max){let n=0,last=probe();ACT._quiet=1;try{for(let i=0;i
 function fosToLevel(id,toMax){const p=S.pets[id];if(!p||p.lv>=pmax(p))return 0;let xp=B.petReq(p.lv)-p.xp;if(toMax)for(let l=p.lv+1;l<pmax(p);l++)xp+=B.petReq(l);return Math.ceil(xp/B.fosXp)}
 const LIGHTA=new Set(['castSk','skMode','skModeAll']);
 const ACT={
+ legUp:v=>{const x=LEGM[v];if(!x)return;for(const q of['k','m','lv'])if(!S.leg[q]||typeof S.leg[q]!=='object')S.leg[q]={};const l=legLv(v);if(l>=5)return no('已經滿級');const c=LEGC[l];if(legMat(v)<c)return no(`需要 ${x.m} ×${c}，目前 ${legMat(v)} 個`);S.leg.m[v]-=c;S.leg.lv=S.leg.lv||{};S.leg.lv[v]=l+1;log(`🌟 傳說祝福「${v}」升到 Lv.${l+1}：${x.d} +${pct(x.v*(l+1))}`,'gd');if(legMax())log('👑 稱號「傳說之主」：攻擊、生命再 +15%','gd')},
+ varClaim:v=>{const zi=+v;if(!(zi>=0&&zi<10))return;S.varC=S.varC||{};if(S.varC[zi])return no('這一區已經領過了');if(!varZoneDone(zi))return no('還沒集滿這一區的彩色變種');
+  const ids=Object.keys(PETS).filter(k=>PETS[k].z===zi);const pool=ids.filter(k=>!(S.pets[k]&&S.pets[k].shiny));if(!pool.length)return no('這一區的寵物都已經是彩色了');
+  const pick=pool.find(k=>S.pets[k])||pickA(pool);if(!S.pets[pick]){S.pets[pick]={lv:1,xp:0,star:1};if(S.petEq.length<petSlots())S.petEq.push(pick)}S.pets[pick].shiny=1;S.varC[zi]=1;log(`🌈 ${PETS[pick].e} ${PETS[pick].n} 變成了彩色！效果 ×1.25`,'gd');recalc()},
  map:()=>{C.mapZ=null;C.mapCy=null;modal(vMap())},
  mapZone:v=>{C.mapZ=+v;modal(vMap())},
  mapCy:v=>{C.mapCy=+v;C.mapZ=0;modal(vMap())},
@@ -2458,7 +2494,7 @@ const ACT={
  soulMax:v=>{const s=SOUL[v];if(!s)return;const n=multi(()=>ACT.soul(v),()=>su(v),200);if(!n)return ACT.soul(v);log(`👻 ${s.n} 升了 ${n} 級（Lv.${su(v)}）`)},
  rebirth:()=>{if(soulGain()>=1)raceModal(true)},
  doRebirth:v=>{const g=soulGain();if(g<1||!RACES[v])return;if(C.wb)endWeekly('away');if(C.md)mdEnd(false,'away');const first=S.rebirths===0;const o=S,ns=newState(),kept={};let n=0;for(const s of SLOTS){const it=o.equip[s];if(it&&it.heir&&n<su('keep')){kept[s]=it;n++}}
-  for(const k of ['soulUp','mine','ore','itemId','st','autoSalv','autoTrain','bestStage','ach','pets','petEq','eggs','incub','daily','ui','weekly','marks','markUp','skOrder','skEq','skMan','relics','gearSets','bes','besClaim','trial','trialTp','cor','runes','fus','wtr','rec','soc','raidD','ev','friends','bagUp'])ns[k]=o[k];
+  for(const k of ['soulUp','mine','ore','itemId','st','autoSalv','autoTrain','bestStage','ach','pets','petEq','eggs','incub','daily','ui','weekly','marks','markUp','skOrder','skEq','skMan','relics','leg','varS','varC','gearSets','bes','besClaim','trial','trialTp','cor','runes','fus','wtr','rec','soc','raidD','ev','friends','bagUp'])ns[k]=o[k];
   Object.assign(ns,{race:v,soul:o.soul+g,soulTotal:o.soulTotal+g,rebirths:o.rebirths+1,races:o.races.includes(v)?o.races:o.races.concat(v)});
   for(const s in kept)ns.equip[s]=kept[s];const st=Math.max(1,Math.min(1+5*su('start'),Math.floor(o.maxStage/2)));ns.stage=ns.maxStage=st;
   S=ns;C=newC();recalc();S.hp=P.hp;spawn();modal('');tab='battle';log(`🔁 第 ${S.rebirths} 次轉生！成為 ${RACES[v].i}${RACES[v].n}，獲得 👻${g}${first?'（首次加碼 ×3）':''}`,'ac');
