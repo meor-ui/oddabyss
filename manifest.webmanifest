@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "怪誕深淵放置錄",
+  "short_name": "怪誕深淵",
+  "description": "放置型地城 RPG：自動戰鬥、挖礦、寵物、套裝、轉生。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120f18",
+  "theme_color": "#0d0b12",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
