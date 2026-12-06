@@ -1,5 +1,9 @@
 # 怪誕深淵放置錄：手機版
 
+- **Android App 下載**：https://github.com/meor-ui/oddabyss/releases/latest （下載 `oddabyss.apk`）
+- **網頁版（iPhone／Android 都能用）**：https://meor-ui.github.io/oddabyss/
+- 兩邊連同一個多人伺服器（Firebase），可以一起加公會、打世界首領、聊天、互贈。
+
 單機、離線可玩的放置型地城 RPG。這個 repo 每次推送到 `main` 會自動：
 
 1. **打包 Android App（APK）**，放到右側的 **Releases**。
