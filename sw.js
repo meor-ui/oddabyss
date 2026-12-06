@@ -1,6 +1,6 @@
 // 怪誕深淵放置錄：離線快取
 // 遊戲檔案先用快取（離線可玩），同時在背景抓新版，下次開啟就是最新版。
-const CACHE = 'oddabyss-v15-1';
+const CACHE = 'oddabyss-v15-2';
 const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
