@@ -317,6 +317,9 @@ body.anim #b-spe.hit .gi.pic,body.anim #b-spp.hurt .gi.pic{animation:hitM .26s e
 .spr .gi.hero.pic{height:84px;max-width:96px}.spkl{position:relative}
 @media(max-width:900px){.spr .gi.hero.pic{height:78px}}
 @media(prefers-reduced-motion:reduce){.spr .gi.pic{animation:none!important}}
+.stk{position:absolute;left:50%;top:-8px;transform:translateX(-50%);display:flex;gap:3px;z-index:6;pointer-events:none;white-space:nowrap}.stk span{background:rgba(10,8,16,.82);border:1px solid;border-radius:10px;padding:0 6px;font-size:12px;line-height:19px;font-weight:700}.stk b{margin-left:2px;font-variant-numeric:tabular-nums}
+body.anim .stk span.up{animation:stkUp .35s ease-out}@keyframes stkUp{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+.skc .skb.gear{border-style:dashed}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -1154,7 +1157,7 @@ function calcStats(eq){
  P.heal=Math.max(0,1+P.heal)*(P.ks.has('berserk')?.5:1)*(P.ks.has('deathwish')?.6:1);
  return P;
 }
-function recalc(){P=calcStats();if(S.hp>P.hp)S.hp=P.hp}
+function recalc(){P=calcStats();P.cast=new Set(castList());if(S.hp>P.hp)S.hp=P.hp}
 function powerOf(Q){const c=Math.min(Q.crit,1);const dps=Q.atk*B.atkInterval*Q.aps*(1+c*(Q.critDmg-1))*(1+Q.elem*.3)*(1+Q.skillDmg*.15);const red=Math.min(B.defCap,Q.def/(Q.def+B.defK(S.stage)));const ehp=Q.hp/(1-red)/(1-Q.dodge)/(1-Q.block*Q.blockRed)*(1+Q.ls*5);return Math.sqrt(dps*ehp)}
 
 // ================= 戰鬥紀錄聚合 =================
@@ -1626,7 +1629,10 @@ const skCd=id=>SKILLS[id].cd*(1-P.cdr)*(hu('timeeater')?.4:1)*(skLv(id)>=30&&!['
 const skLv=id=>Math.max(S.skills[id]||0,(P&&P.gsk[id])||0);
 const skSlots=()=>B.skSlots+su('skslot');
 const skEqList=()=>(S.skEq||[]).filter(k=>S.skills[k]);
-const isCast=id=>!!((S.skills[id]&&(S.skEq||[]).includes(id))||(P&&P.gsk[id]));
+// 出戰中的主動技能：先放學會並裝進欄位的，再放裝備附帶的技能，總數不超過技能欄位
+function castList(){const n=skSlots(),L=[];for(const id of (S.skEq||[]))if(S.skills[id]&&ACTIVE.includes(id)&&!L.includes(id))L.push(id);if(P&&P.gsk)for(const id of ACTIVE)if(P.gsk[id]&&!L.includes(id))L.push(id);return L.slice(0,n)}
+const isCast=id=>!!(P&&P.cast&&P.cast.has(id));
+const gearOnly=id=>!(S.skills[id]>0)&&!!(P&&P.gsk&&P.gsk[id]);
 const canSk=id=>{const s=SKILLS[id],l=S.skills[id]||0;return S.level>=s.u&&l<s.max&&spTotal()-spSpent()>0};
 const canTal=t=>{const r=S.tal[t.id]||0;return r<t.max&&tpTotal()-tpSpent()>=t.cost&&brPts(t.b)>=TIER_REQ[t.t]};
 function autoTrain(){if(!S.autoTrain||!su('autotrain')||!tabOpen('train'))return;if(C.merch&&C.merch.offers.some(o=>!o.sold&&o.c.gold))return;// 商人在場：先存錢給玩家買東西
@@ -1982,9 +1988,10 @@ function updBattle(){
  if(e){$('b-en').textContent=e.n;$('b-ehp').style.width=clamp(e.hp/e.maxHp*100,0,100)+'%';$('b-ehpt').textContent=`${fmt(Math.max(0,e.hp))} / ${fmt(e.maxHp)}`;
   const st=e.aff.map(a=>`<span title="${ELITE[a].d}">${ELITE[a].n}</span>`);if(e.shield>0)st.push(`🛡️ 護盾 ${fmt(e.shield)}`);if(e.kind==='gob')st.push(`🏃 逃跑倒數 ${e.flee.toFixed(1)}s`);if(e.kind==='legend')st.push(`🌟 傳說徘徊者・${Math.max(0,60-(60-(e.lflee==null?60:e.lflee))).toFixed(0)} 秒後離開`);if(e.kind==='var')st.push('✨ 彩色變種：金幣經驗 ×5');if(e.boss&&C.bossT>0&&C.bossT<10)st.push('😡 首領暴怒：攻擊 ×2');if(e.poison>0)st.push(`<span title="中毒是持續扣血：每層每秒造成攻擊力 12% 的毒傷，5 秒沒有補毒就消失">☠️ 毒 ×${Math.floor(e.poison)}・-${fmt(poisonDps(e))}/秒</span>`);if(e.bT>0)st.push(`🔥 燃燒・-${fmt(e.burn*(1+P.burnP))}/秒`);if(e.chill>0)st.push('❄️ 減速');if(e.stun>0)st.push('💫 暈眩');if(e.frozen>0)st.push('🧊 冰凍');if(has('zero'))st.push(`凍結層 ${e.frz}/${hu('permafrost')?8:15}`);
   $('b-es').innerHTML=st.map(s=>`<span class="tag">${s}</span>`).join('');
+  stkRender(e);
   const rs=Object.entries(e.res).map(([k,v])=>`${EL[k][0]}${v>0?'抗':'弱'}${pct(Math.abs(v))}`).join('　');$('b-eres').textContent=(rs?'特性：'+rs:'特性：無')+(e.bl?`　📕 研究 Lv.${e.bl}（傷害 +${e.bl*5}%）`:'')+(e.bw?`　🎯 弱點 ${EL[e.bw].join('')}`:'');
   ultBar(e);$('b-boss').innerHTML=C.wb?`<div class="bar bt"><i style="width:${C.wb.t/B.wbTime*100}%"></i><span>挑戰剩餘 ${Math.max(0,C.wb.t).toFixed(1)} 秒</span></div>`:e.boss&&C.bossT>0?`<div class="bar bt"><i style="width:${C.bossT/B.bossTime*100}%"></i><span>首領限時 ${C.bossT.toFixed(1)} 秒</span></div>`:'';}
- else{$('b-en').textContent='…下一隻怪物正在靠近';$('b-ehp').style.width='0%';$('b-ehpt').textContent='';$('b-es').innerHTML='';$('b-boss').innerHTML='';ultBar(null)}
+ else{$('b-en').textContent='…下一隻怪物正在靠近';$('b-ehp').style.width='0%';$('b-ehpt').textContent='';$('b-es').innerHTML='';$('b-boss').innerHTML='';ultBar(null);stkRender(null)}
  if(C.clDirty){C.clDirty=false;const box=$('b-cl'),atB=box.scrollHeight-box.scrollTop-box.clientHeight<30;box.innerHTML=C.cl.filter(x=>S.ui[x.k]).slice(-80).map(x=>`<div class="${x.k}">${x.h}</div>`).join('');if(atB)box.scrollTop=box.scrollHeight}
  const red=Math.min(B.defCap,P.def/(P.def+B.defK(S.stage)));
  const s=[['⚔️ 物理攻擊',fmt(physAtk())],['🔮 奧術攻擊',fmt(arcAtk())],['🗡️ 每下普攻',fmt(P.swing*buffAtk())],['💨 攻擊間隔',(1/P.aps).toFixed(2)+' 秒'],['⚡ 攻速加成',pct(P.spd-1)],['🎯 暴擊',pct(P.crit)],['💥 暴傷',pct(P.critDmg)],['🛡️ 防禦減傷',pct(red)],['🧱 格擋',pct(P.block)],['🌫️ 閃避',pct(P.dodge)],['🩸 吸血',pct(P.ls)],['💚 每秒回復',C.hrate?`<span class="gd">+${fmt(C.hrate.tot)}</span>`:'統計中…'],['💔 每秒受傷',C.hrate?fmt(C.hrate.tk):'統計中…'],['🗡️ 武器元素',EL[P.wEl].join('')],
@@ -2009,7 +2016,7 @@ function itemCard(it,where){
  const btn=where==='bag'?`<button data-a="equip" data-v="${it.id}">裝備</button><button data-a="salv" data-v="${it.id}" ${it.lock||inGS(it)?'disabled':''}>分解</button><button data-a="lock" data-v="${it.id}">${it.lock?'🔒':'🔓'}</button>${reEl}`
   :`<button data-a="enh" data-v="${it.slot}" ${it.p>=B.maxEnh||!canPay(enhCost(it))?'disabled':''}>強化 +${it.p+1}　${it.p>=B.maxEnh?'已滿':costStr(enhCost(it))}</button>${it.p<B.maxEnh?`<button data-a="enhMax" data-v="${it.slot}" ${canPay(enhCost(it))?'':'disabled'}>強化到最高</button>`:''}<button data-a="lock" data-v="${it.id}" class="${it.lock?'pri':''}" title="鎖定後，一鍵換上最強不會換掉它，卸下後也不會被分解">${it.lock?'🔒 已鎖定':'🔓 鎖定'}</button><button data-a="uneq" data-v="${it.slot}">卸下</button>${su('keep')?`<button data-a="heir" data-v="${it.slot}" class="${it.heir?'pri':''}">${it.heir?'★ 傳承':'☆ 傳承'}</button>`:''}${reEl}`;
  const st=it.set!=null?SETS[it.set]:null,sn=st?(P.setN[it.set]||0):0;
- const skH=it.sk&&SKILLS[it.sk.id]?`<div class="sm sset" style="border-color:#6fb6ff"><b style="color:#6fb6ff">✦ 自帶技能：${SKILLS[it.sk.id].n} Lv.${it.sk.lv}</b>（不佔出戰欄位）<div class="mu">${SKILLS[it.sk.id].d(it.sk.lv)}</div></div>`:'';
+ const skH=it.sk&&SKILLS[it.sk.id]?`<div class="sm sset" style="border-color:#6fb6ff"><b style="color:#6fb6ff">✦ 自帶技能：${SKILLS[it.sk.id].n} Lv.${it.sk.lv}</b>（佔一個出戰欄位，學會的技能優先）<div class="mu">${SKILLS[it.sk.id].d(it.sk.lv)}</div></div>`:'';
  const setH=st?`<div class="sm sset" style="border-color:${st.c}"><b style="color:${st.c}">${st.i} ${st.n}套裝</b> <span class="mu">已穿 ${sn}/4</span><div class="${sn>=2?'gd':'mu'}">2 件：${st.d2}</div><div class="${sn>=4?'gd':'mu'}">4 件：${st.d4}</div></div>`:'';
  return`<div class="it${st?' isset':''}" style="border-left-color:${rc}"><div class="tagrow">${gsTags(it)}<span class="sb" style="color:${SLOTC[it.slot]};border-color:${SLOTC[it.slot]}">${SLOTI[it.slot]} ${SLOTN[it.slot]}</span><span class="sb" style="color:${rc};border-color:${rc}">${RAR[it.r].n}</span>${st?`<span class="sb" style="color:${st.c};border-color:${st.c}">${st.i} ${st.n}套</span>`:''}${u?`<span class="sb" style="color:${RAR[4].c};border-color:${RAR[4].c}">★ 傳說特效</span>`:''}${it.sk?'<span class="sb" style="color:#6fb6ff;border-color:#6fb6ff">✦ 技能</span>':''}${it.lock?'<span class="sb">🔒</span>':''}<span class="sp"></span>${cmp}</div>
  <div class="nm" style="color:${rc}">${esc(it.n)}${it.p?` +${it.p}`:''}</div>
@@ -2064,23 +2071,37 @@ function skRow(id){const s=SKILLS[id],l=S.skills[id]||0,lock=S.level<s.u,ok=canS
  const eqB=!s.p&&l?`<button data-a="skTog" data-v="${id}" class="${eq?'pri':''}">${eq?'出戰中':'出戰'}</button>`:'';
  return`<div class="lrow" style="${lock?'opacity:.55':''}"><div class="lt"><b>${s.n}</b> <span class="mu sm">Lv.${l}/${s.max>=INF?'∞':s.max}${g?`（裝備自帶 Lv.${g}）`:''}${s.p?'・被動':'・冷卻 '+skCd(id).toFixed(1)+' 秒'}${lock?`・🔒 ${s.u} 級解鎖`:''}</span>${eff}${evo}</div><div class="lb">${eqB}${l>=s.max?'':`<button data-a="sk" data-v="${id}" ${ok?'':'disabled'}>${l?'+1':'學習'}</button><button data-a="sk5" data-v="${id}" ${ok&&free>1?'':'disabled'}>+5</button><button data-a="skMax" data-v="${id}" ${ok&&free>1?'':'disabled'}>最大</button>`}</div></div>`}
 function vSkill(){
- const free=spTotal()-spSpent(),ord=skOrder().filter(isCast),used=skEqList().length,slots=skSlots();
+ const free=spTotal()-spSpent(),ord=skOrder().filter(isCast),used=P.cast.size,slots=skSlots();
  const learned=Object.keys(SKILLS).filter(id=>S.skills[id]),rest=Object.keys(SKILLS).filter(id=>!S.skills[id]).sort((a,b)=>SKILLS[a].u-SKILLS[b].u);
  return`<div class="card"><div class="row"><h2 style="margin:0">✨ 技能</h2><span class="sp"></span><span>可用技能點 <b class="ac">${free}</b>${free>0&&!Object.keys(SKILLS).some(canSk)?' <span class="mu sm">（目前沒有可學的技能，升級後會解鎖新技能）</span>':''}</span><button data-a="skReset" ${S.gold<respecCost()||!learned.length?'disabled':''}>重置（💰${fmt(respecCost())}）</button></div></div>
- <div class="card"><h3>⚡ 出戰技能 ${used}/${slots}・施放順序與冷卻</h3><p class="sm mu">最多帶 ${slots} 個學會的主動技能出戰（魂晶商店「技能欄位」可以再加）。裝備自帶的技能不佔欄位。好幾個技能同時就緒時從上往下施放，每次間隔 ${B.skillGap} 秒。技能 Lv10、Lv20 會各解鎖一個進階效果。</p>
+ <div class="card"><h3>⚡ 出戰技能 ${used}/${slots}・施放順序與冷卻</h3><p class="sm mu">最多帶 ${slots} 個學會的主動技能出戰（魂晶商店「技能欄位」可以再加）。裝備自帶（還沒學會）的技能也會佔用欄位，排在學會的技能後面，欄位滿了就不會施放。好幾個技能同時就緒時從上往下施放，每次間隔 ${B.skillGap} 秒。技能 Lv10、Lv20 會各解鎖一個進階效果。</p>
  <div class="lst">${ord.map((id,i)=>{const s=SKILLS[id],gear=!(S.skEq||[]).includes(id)||!S.skills[id];return`<div class="lrow ord"><span class="ac" style="width:1.2em">${i+1}</span><div class="lt"><b>${s.n}</b> <span class="mu sm">Lv.${skLv(id)}${gear?'・<span class="ac">裝備自帶</span>':''}</span><div class="bar xp" style="height:14px;margin-top:4px"><i id="skcd-${id}"></i><span id="skct-${id}"></span></div></div><div class="lb"><button data-a="skMode" data-v="${id}" class="${skManual(id)?'pri':''}" title="自動：冷卻好就施放；手動：只在戰鬥頁點技能時施放">${skManual(id)?'✋ 手動':'🅰 自動'}</button><button data-a="skUp" data-v="${id}" ${i?'':'disabled'} aria-label="往上">▲</button><button data-a="skDn" data-v="${id}" ${i<ord.length-1?'':'disabled'} aria-label="往下">▼</button>${gear?'':`<button data-a="skTog" data-v="${id}">卸下</button>`}</div></div>`}).join('')||'<p class="mu">沒有出戰中的主動技能。到下方「已學習」按「出戰」。</p>'}</div></div>
  <div class="card"><h3>📗 已學習（${learned.length}）</h3><div class="lst">${learned.map(id=>skRow(id)).join('')||'<p class="mu">還沒有學會任何技能。</p>'}</div></div>
  <div class="card"><h3>📘 尚未學習</h3><div class="lst">${rest.map(id=>skRow(id)).join('')||'<p class="mu">全部技能都學會了！</p>'}</div></div>`;
 }
 
 function skBar(){const box=$('b-skc');if(!box)return;const ids=skOrder().filter(isCast).filter(k=>skLv(k)),dr=S.race==='dragon';
- const key=ids.map(k=>k+(skManual(k)?'m':'a')).join(',')+(dr?'|d':'');
+ const key=ids.map(k=>k+(skManual(k)?'m':'a')+(gearOnly(k)?'g':'')).join(',')+(dr?'|d':'');
  if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=(ids.length?`<div class="skh row sm mu"><span>點技能立刻施放｜✋ 手動＝只在你點時才放</span><span class="sp"></span><button class="skm" data-a="skModeAll" data-v="0">全自動</button><button class="skm" data-a="skModeAll" data-v="1">全手動</button></div>`:'')
-  +ids.map(id=>`<div class="skr"><button class="skb${skManual(id)?' man':''}" data-a="castSk" data-v="${id}"><i></i><span></span></button><button class="skm" data-a="skMode" data-v="${id}" title="切換自動／手動">${skManual(id)?'✋ 手動':'🅰 自動'}</button></div>`).join('')
+  +ids.map(id=>`<div class="skr"><button class="skb${skManual(id)?' man':''}${gearOnly(id)?' gear':''}" data-a="castSk" data-v="${id}" title="${gearOnly(id)?'裝備附帶的技能（還沒學會），佔用一個技能欄位':''}"><i></i><span></span></button><button class="skm" data-a="skMode" data-v="${id}" title="切換自動／手動">${skManual(id)?'✋ 手動':'🅰 自動'}</button></div>`).join('')
   +(dr?`<div class="skr"><div class="skb"><i></i><span></span></div></div>`:'')}
  const rows=box.getElementsByClassName('skb');
- ids.forEach((id,i)=>{const b=rows[i];if(!b)return;const[w,t]=skCdText(id);b.firstChild.style.width=w;const tx=`${SKILLS[id].n} ${t}`;if(b.lastChild.textContent!==tx)b.lastChild.textContent=tx;b.classList.toggle('rd',(C.cd[id]||0)<=0)});
+ ids.forEach((id,i)=>{const b=rows[i];if(!b)return;const[w,t]=skCdText(id);b.firstChild.style.width=w;const tx=`${gearOnly(id)?'🎒':''}${SKILLS[id].n} ${t}`;if(b.lastChild.textContent!==tx)b.lastChild.textContent=tx;b.classList.toggle('rd',(C.cd[id]||0)<=0)});
  if(dr){const b=rows[ids.length];if(b){b.firstChild.style.width=clamp(100-C.dragonT/8*100,0,100)+'%';b.lastChild.textContent=`🐲 龍息 ${Math.max(0,C.dragonT).toFixed(1)} 秒`}}}
+// 怪物頭上的狀態與疊層（毒層數、燃燒、凍結層、暈眩、冰凍、減速、護盾）
+function stkRender(e){const sp=$('b-spe');if(!sp)return;let ov=$('b-stk');if(!ov){ov=document.createElement('div');ov.id='b-stk';ov.className='stk';sp.appendChild(ov)}
+ if(!e){if(ov.dataset.h){ov.dataset.h='';ov.innerHTML=''}return}
+ const ch=[];const pz=Math.floor(e.poison||0);
+ if(pz>0)ch.push(['p','☠️',pz,'#7ee08a','中毒層數']);
+ if(e.bT>0)ch.push(['b','🔥',Math.ceil(e.bT)+'s','#ff8a3a','燃燒剩餘']);
+ if(has('zero')&&e.frz>0)ch.push(['z','❄️',`${e.frz}/${hu('permafrost')?8:15}`,'#9ad8ff','凍結層']);
+ if(e.frozen>0)ch.push(['f','🧊','','#9ad8ff','冰凍中']);
+ else if(e.chill>0)ch.push(['c','🐢','','#9ad8ff','減速中']);
+ if(e.stun>0)ch.push(['s','💫','','#ffe066','暈眩中']);
+ if(e.shield>0)ch.push(['h','🛡️',fmt(e.shield),'#5ab0ff','護盾']);
+ const h=ch.map(([k,i,n,c,t])=>`<span class="st-${k}" style="border-color:${c}" title="${t}">${i}${n!==''?`<b>${n}</b>`:''}</span>`).join('');
+ if(ov.dataset.h!==h){ov.dataset.h=h;ov.innerHTML=h;if(pz>(C.stkP||0)){const p=ov.querySelector('.st-p');if(p){p.classList.remove('up');void p.offsetWidth;p.classList.add('up')}}}
+ C.stkP=pz}
 function ultBar(e){const el=$('b-ult'),ee=$('b-spe');if(!el)return;const on=!!(e&&e.uw>0);
  if(ee)ee.classList.toggle('chg',on);
  if(!on){if(el.dataset.on){el.dataset.on='';el.innerHTML=''}return}
