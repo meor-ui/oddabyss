@@ -294,6 +294,8 @@ body.anim .spk{animation:spk 1.4s ease-in-out infinite}
 .mapv{width:100%;height:auto;display:block;margin-top:6px;border-radius:12px}
 .mapv g:hover circle{filter:brightness(1.3)}
 @media(prefers-reduced-motion:reduce){.wx,.spk,.spr.chg::before{animation:none!important}}
+.tut{margin:8px 0 12px;padding-left:1.3em;line-height:1.7}.tut li{margin:4px 0}
+.tutb{display:flex;justify-content:flex-end;margin:-4px 0 4px}.tutb button{padding:3px 10px;font-size:12px;opacity:.85}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -826,7 +828,14 @@ const RELP={copper:'古銅',iron:'隕鐵',fossil:'琥珀',geode:'晶簇',mithril
 const MZN={gold:'金幣',defP:'防禦',petXp:'寵物經驗',drop:'掉寶',skillDmg:'技能傷害',elem:'元素傷害',critDmg:'暴擊傷害',atkP:'攻擊',hpP:'生命'};
 const EXPD=[{n:'短程探勘',sec:1800,m:1,mult:1,egg:.02},{n:'深入探勘',sec:7200,m:2,mult:1.15,egg:.06},{n:'通宵探勘',sec:28800,m:3,mult:1.35,egg:.2},{n:'遠征',sec:86400,m:5,mult:1.6,egg:.6}];
 // ---- 每日委託 ----
-const DAILY=[{k:'kills',n:'討伐怪物',g:[300,700,1200]},{k:'elites',n:'獵殺菁英',g:[25,50,90]},{k:'bosses',n:'擊敗首領',g:[3,6,10]},{k:'blocks',n:'開採岩塊',g:[150,400,800]},{k:'enh',n:'強化裝備',g:[5,10,20]},{k:'salv',n:'分解裝備',g:[10,25,45]},{k:'hatch',n:'孵化寵物蛋',g:[1,2,3]},{k:'exps',n:'完成探勘',g:[1,2,3]}];
+const DAILY=[{k:'kills',n:'討伐怪物',g:[300,700,1200],tab:'battle',h:'在戰鬥頁打倒任何怪物都算，開著自動戰鬥（包含離線）就會慢慢累積。'},
+ {k:'elites',n:'獵殺菁英',g:[25,50,90],tab:'battle',h:'打倒名字前面有 ⭐ 的菁英怪。第 8 關起才會出現，大約每 7 隻怪就有 1 隻；用地圖回到能穩定打的關卡刷最快。'},
+ {k:'bosses',n:'擊敗首領',g:[3,6,10],tab:'battle',h:'每 10 關的最後一關是首領（👑，限時 30 秒）。已經打過的首領關也可以用地圖回去重打。'},
+ {k:'blocks',n:'開採岩塊',g:[150,400,800],tab:'mine',u:'mine',h:'礦場會自動挖礦，每挖穿一塊岩塊算 1 次。升級鎬子、礦工可以挖更快。'},
+ {k:'enh',n:'強化裝備',g:[5,10,20],tab:'gear',h:'到裝備頁，在「已裝備」的裝備上按「強化」，每強化 1 次算 1 次（「全部強化」也算）。'},
+ {k:'salv',n:'分解裝備',g:[10,25,45],tab:'gear',h:'到裝備頁的背包，對不要的裝備按「分解」，或用一鍵分解。鎖定和裝備方案裡的不會被分解。'},
+ {k:'hatch',n:'孵化寵物蛋',g:[1,2,3],tab:'pets',u:'pets',h:'到寵物頁把蛋放進孵蛋器，時間到就孵出來；可以用寶石加速或直接孵化。'},
+ {k:'exps',n:'完成探勘',g:[1,2,3],tab:'mine',u:'mine',h:'到礦場派出探勘隊，時間到後按「領取」才算完成。'}];
 
 // ================= 成就 =================
 const A=(id,n,d,c,r)=>({id,n,d,c,r});
@@ -909,7 +918,7 @@ function normalize(o){const d=newState(),s=Object.assign(newState(),o||{});for(c
  s.cor=Object.assign(d.cor,(o&&o.cor&&typeof o.cor==='object')?o.cor:{});if(!s.cor.up||typeof s.cor.up!=='object')s.cor.up={};if(!Array.isArray(s.cor.ms))s.cor.ms=[];
  if(!s.runes||!Array.isArray(s.runes.inv)||!Array.isArray(s.runes.grid)||s.runes.grid.length!==9)s.runes=d.runes;s.runes.inv=s.runes.inv.filter(x=>x&&RUNE[x.t]);s.runes.grid=s.runes.grid.map(x=>x&&RUNE[x.t]?x:null);
  if(!s.soc||typeof s.soc!=='object')s.soc=d.soc;if(!Array.isArray(s.friends))s.friends=[];if(!Array.isArray(s.fus))s.fus=[];s.fus=s.fus.filter(f=>f&&PETS[f.a]&&PETS[f.b]);for(const k of ['bes','trial'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};if(!Array.isArray(s.besClaim))s.besClaim=[];
- for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
+ unlMigrate(s);for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC','unl','tut'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
  for(const k of ['races','bag','petEq','eggs','incub','skOrder'])if(!Array.isArray(s[k]))s[k]=[];if(!Array.isArray(s.mine.exp))s.mine.exp=[];if(!Array.isArray(s.autoSalv))s.autoSalv=d.autoSalv;
  if(!s.mine.maxDepth||s.mine.maxDepth<s.mine.depth)s.mine.maxDepth=s.mine.depth;if(!MZ[s.mine.zone])s.mine.zone='copper';
  if(s.race&&!RACES[s.race])s.race='human';const fix=it=>{if(it&&it.sk&&(!SKILLS[it.sk.id]||SKILLS[it.sk.id].p||!(it.sk.lv>0)))it.sk=null;if(it&&it.u&&!UNIQ[it.u])it.u=null;if(it&&(it.set==null||!SETS[it.set]))it.set=null;return it};s.bag=s.bag.filter(Boolean).map(fix);for(const k of SLOTS)fix(s.equip[k]);
@@ -1523,6 +1532,7 @@ function hatch(pid){const pd=PETS[pid];S.st.hatch++;if(evOn('egg'))evAdd(50);con
 // ---- 每日委託 ----
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dailyEnsure(){const k=dayKey();if(S.daily&&S.daily.day===k)return;const pool=DAILY.slice(),tasks=[];
+ for(let i=pool.length-1;i>=0;i--)if(pool[i].u&&!tabOpen(pool[i].u))pool.splice(i,1);
  for(let i=0;i<3;i++){const t=pool.splice(Math.floor(R()*pool.length),1)[0],lv=ri(0,2);tasks.push({k:t.k,n:t.n,g:t.g[lv],lv,base:S.st[t.k]||0,claimed:false})}
  S.daily={day:k,tasks,bonus:false};if(!C.off)log('📅 新的每日委託來了！','ac')}
 const dProg=t=>Math.min(t.g,(S.st[t.k]||0)-t.base);
@@ -1610,7 +1620,7 @@ const skEqList=()=>(S.skEq||[]).filter(k=>S.skills[k]);
 const isCast=id=>!!((S.skills[id]&&(S.skEq||[]).includes(id))||(P&&P.gsk[id]));
 const canSk=id=>{const s=SKILLS[id],l=S.skills[id]||0;return S.level>=s.u&&l<s.max&&spTotal()-spSpent()>0};
 const canTal=t=>{const r=S.tal[t.id]||0;return r<t.max&&tpTotal()-tpSpent()>=t.cost&&brPts(t.b)>=TIER_REQ[t.t]};
-function autoTrain(){if(!S.autoTrain||!su('autotrain'))return;if(C.merch&&C.merch.offers.some(o=>!o.sold&&o.c.gold))return;// 商人在場：先存錢給玩家買東西
+function autoTrain(){if(!S.autoTrain||!su('autotrain')||!tabOpen('train'))return;if(C.merch&&C.merch.offers.some(o=>!o.sold&&o.c.gold))return;// 商人在場：先存錢給玩家買東西
  // 每 10 秒最多花「最近 10 秒收入的 80%」（且不超過持有的一半），其餘留給玩家存錢強化、買東西
  let budget=Math.min(S.gold*.5,Math.max(S.rate.g,B.monGold(S.stage)*.2)*8),n=0;while(n++<200){const k=['atk','hp','def'].reduce((a,b)=>TRAIN[a].c(S.train[a])<=TRAIN[b].c(S.train[b])?a:b);const c=TRAIN[k].c(S.train[k]);if(c>budget)break;S.gold-=c;budget-=c;S.train[k]++}}
 
@@ -1655,7 +1665,7 @@ function tick(dt){
  enemyAct(dt);
  if(S.tal.joker){C.jokerT-=dt;if(C.jokerT<=0){C.jokerT=12;const pool=TALENTS.filter(t=>t.ks&&!S.tal[t.id]&&!['joker','forge'].includes(t.id)).map(t=>t.id);C.jokerKs=[];const n=hu('jokerhat')?2:1;for(let i=0;i<n&&pool.length;i++)C.jokerKs.push(pool.splice(Math.floor(R()*pool.length),1)[0]);if(C.jokerKs.length){feed('🃏 鬼牌：'+C.jokerKs.map(k=>TAL[k].n).join('、'));cl('fx','🃏 鬼牌借來了：'+C.jokerKs.map(k=>TAL[k].n).join('、'))}recalc()}}
  else if(C.jokerKs.length){C.jokerKs=[];recalc()}
- mineTick(dt);
+ if(tabOpen('mine'))mineTick(dt);
  if(P.interest){C.interestT-=dt;if(C.interestT<=0){C.interestT=10;S.gold+=Math.min(S.gold*P.interest,S.rate.g*10)}}
  C.trainT-=dt;if(C.trainT<=0){C.trainT=10;autoTrain()}
  for(const k in S.tb)if(S.tb[k]>0)S.tb[k]-=dt;
@@ -1693,7 +1703,7 @@ function loop(){
  if(el>60){runOffline(Math.min(el,B.offCap+4*3600*su('offline')),el>600);return}
  acc+=el;let n=0;while(acc>=DT&&n<700){tick(DT);acc-=DT;n++}if(n>=700)acc=0;
  uiT+=el;fullT+=el;saveT+=el;
- if(uiT>=.2){uiT=0;if(tab!=='battle'){C.fxq.length=0;C.fxHurt=0;C.fxHeal={};C.fxKill=null;C.fxBan.length=0}renderTop();if(tab==='battle')updBattle();if(tab==='mine')updMine();if(tab==='skill')updSkill();if(logDirty)renderLog()}
+ if(uiT>=.2){uiT=0;unlCheck();tutPump();if(tab!=='battle'){C.fxq.length=0;C.fxHurt=0;C.fxHeal={};C.fxKill=null;C.fxBan.length=0}renderTop();if(tab==='battle')updBattle();if(tab==='mine')updMine();if(tab==='skill')updSkill();if(logDirty)renderLog()}
  if(fullT>=1){fullT=0;const ae=document.activeElement,typing=ae&&/^(SELECT|TEXTAREA|INPUT)$/.test(ae.tagName)&&ae.type!=='checkbox';if(!ptrDown&&!typing&&!document.querySelector('.modal')){const tp=tpTotal();if(['gear','skill','train','mine','pets','daily','rebirth','ach','guild'].includes(tab)||(tab==='talent'&&tp!==C.lastTp))renderView();else renderTabs();C.lastTp=tp}}
  if(saveT>=10){saveT=0;save()}
 }
@@ -1701,16 +1711,45 @@ function loop(){
 // ================= 介面 =================
 const TABS=[['battle','⚔️','戰鬥'],['gear','🎒','裝備'],['talent','🌳','天賦'],['skill','✨','技能'],['train','🏋️','訓練'],['mine','⛏️','礦場'],['pets','🐾','寵物'],['daily','📅','委託'],['rebirth','🔁','轉生'],['abyss','🌀','深淵'],['guild','🤝','公會'],['ach','🏆','成就'],['log','📜','日誌',1],['guide','📐','說明']];
 function dot(k){if(k==='abyss')return BESM.some((m,i)=>besTotal()>=m.n&&!(S.besClaim||[]).includes(i));if(k==='talent')return TALENTS.some(canTal);if(k==='skill')return Object.keys(SKILLS).some(canSk);if(k==='daily')return S.gemDay!==dayKey()||(S.daily&&S.daily.tasks.some(t=>!t.claimed&&dProg(t)>=t.g))||(S.weekly&&S.bestStage>=B.wbUnlock&&S.weekly.used<B.wbTries&&!C.wb);if(k==='mine')return S.mine.exp.some(x=>Date.now()>=x.end);if(k==='pets')return Object.keys(S.pets).some(id=>!S.petEq.includes(id))&&S.petEq.length<petSlots();return false}
-function renderTabs(){$('tabs').innerHTML=TABS.map(([k,i,n,m])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}${m?' mobonly':''}" aria-label="${n}"><span class="ti">${i}</span><span>${n}</span>${dot(k)?'<i class="bd"></i>':''}</button>`).join('')}
+
+// ===== v17：功能階段性開放與教學 =====
+// 訓練 Lv.30、礦場 Lv.40、轉生 第一次到第 40 關、寵物與深淵 第一次轉生後；其他分頁一開始就有
+const UNL={train:{lv:30,d:'等級 30'},mine:{lv:40,d:'等級 40'},rebirth:{st:40,d:'第一次抵達第 40 關'},pets:{reb:1,d:'第一次轉生後'},abyss:{reb:1,d:'第一次轉生後'}};
+const unlMet=k=>{const u=UNL[k];if(!u)return true;return (u.lv?S.level>=u.lv:true)&&(u.st?Math.max(S.bestStage||0,S.maxStage||0)>=u.st:true)&&(u.reb?S.rebirths>=u.reb:true)};
+const tabOpen=k=>!UNL[k]||!!(S.unl&&S.unl[k]);
+const TUT={
+ battle:{t:'⚔️ 戰鬥',s:['戰鬥全自動：角色會自己普攻、冷卻好的技能也會自己放。','每關打倒指定數量的怪就會前進；每 10 關是首領（👑），限時 30 秒內要打倒。','打不過會被打回前面的關卡；連續失敗會自動暫停推進，先去變強再回來。','上方的技能按鈕可以點擊立刻施放，設成「✋ 手動」就只在你點的時候放。','首領和菁英會蓄力放大招（紅色預警條）：用雷霆暈眩打斷，或用替身擋下。','🗺️ 地圖可以快速回到想刷的關卡。']},
+ gear:{t:'🎒 裝備',s:['打怪會掉裝備，稀有度從普通到神話。','「一鍵換上最強」會自動換上戰力最高的裝備；在身上的裝備按「🔓 鎖定」，就不會被換掉。','鎖定的裝備不會被分解，背包滿了也不會被替換。','強化可以提升基礎數值；🛠️ 重鑄可以洗詞綴、特效和武器元素。','背包旁邊的「擴充」可以增加格子，前 6 次用金幣，之後用寶石。']},
+ talent:{t:'🌳 天賦',s:['升級會得到天賦點，5 系天賦各有不同方向。','每一系投入夠多點數，就能點更深一層；第 5 層的核心天賦會改變攻擊方式。','第 6 層是沒有上限的精通天賦，可以一直投入。','點錯了可以花金幣洗點。']},
+ skill:{t:'✨ 技能',s:['升級會得到技能點，用來學習與升級技能。','主動技能要放進出戰欄位才會使用；Lv.10、20、30 會解鎖進階效果。','可以調整施放順序，或把技能設成手動，留著對付首領的大招。']},
+ daily:{t:'📅 委託',s:['每天會有 3 個委託，完成後按「領取」拿寶石和金幣。','每個委託下面都有說明，按「➡️ 前往」會直接帶你到要做的地方。','3 個都領完還有全勤獎勵；別忘了每天領一次寶石礦脈。','這一頁也有每週首領（深淵領主）的挑戰。']},
+ guild:{t:'🤝 公會',s:['可以建立或加入公會，成員越多加成越多。','每天可以和大家一起打世界首領，每週還有公會首領。','可以借用朋友的幻影當援軍，也能互相送禮。']},
+ ach:{t:'🏆 成就與紀錄',s:['達成成就會得到永久加成。','上面的個人紀錄記下你的最佳表現。']},
+ train:{t:'🏋️ 訓練（新功能）',s:['用金幣提升攻擊、生命、防禦、攻速、暴擊，效果是永久的（轉生前）。','費用每級越來越貴，「最大」會一次升到金幣用完。','魂晶商店可以解鎖「自動訓練」，以後就不用一直來點了。']},
+ mine:{t:'⛏️ 礦場（新功能）',s:['礦場會自動挖礦，產出礦石和寶石，離線也會繼續挖。','升級鎬子（挖掘力）、礦工、礦車可以挖得更快更多。','深掘模式往下挖、開採模式產量多；挖到一定深度可以解鎖新礦區。','可以派探勘隊出去，回來會帶礦石和寶石；挖礦偶爾會挖到遺物，提供永久加成。','礦石用來強化裝備和鍛造。']},
+ rebirth:{t:'🔁 轉生（新功能）',s:['轉生會重置等級、關卡、金幣、訓練、天賦與技能，換來魂晶。','魂晶會讓攻擊和生命永久提升，也可以在魂晶商店買永久升級。','第一次轉生魂晶 ×3，還會送一顆首領寵物蛋。','轉生後會開放「🐾 寵物」和「🌀 深淵」，轉生越多次還能解鎖新種族。','卡關的時候就是轉生的好時機。']},
+ pets:{t:'🐾 寵物（新功能）',s:['打怪會掉寵物蛋（之前掉的蛋都幫你存著了），放進孵蛋器就會孵化。','可以帶 2 隻寵物出戰，同種族或特定組合會觸發羈絆加成。','用化石餵寵物升級，重複孵到同一隻會升星；滿級滿星可以進化或融合。','每一隻擁有的寵物都有收藏被動，不出戰也有效。']},
+ abyss:{t:'🌀 深淵（新功能）',s:['深淵試煉：帶著詛咒連戰 8 場，第一次通過有傳奇寵物蛋等大獎。','深淵迴廊：一層一層往上爬，每層三選一祝福，可以湊出組合技。','背包陣法：把符文放進 3×3 盤，相鄰有連動加成。','圖鑑研究、傳說圖鑑、彩色變種圖鑑都在這一頁。']}};
+function tutHtml(k,isNew){const t=TUT[k];if(!t)return'';return`<div class="row"><h3 style="margin:0">${isNew?'🔓 新功能開放：':'❓ '}${t.t}</h3><span class="sp"></span><button data-a="closeModal">✕</button></div><ol class="tut">${t.s.map(x=>`<li>${x}</li>`).join('')}</ol><div class="row">${isNew&&k!==tab?`<button class="pri" data-a="tutGo" data-v="${k}">➡️ 前往${t.t.replace(/（新功能）/,'')}</button>`:''}<button data-a="closeModal">知道了</button></div>`}
+// 舊存檔：已經用過或已達條件的功能直接開放，教學標記為看過
+function unlMigrate(s){if(s.unl&&typeof s.unl==='object'&&!Array.isArray(s.unl))return;const old=(s.level||1)>1||(s.st&&s.st.kills>0);s.unl={};s.tut={};
+ if(!old)return;
+ const used={train:Object.values(s.train||{}).some(v=>v>0),mine:(s.mine&&((s.mine.pick||0)>0||(s.mine.miners||0)>0||(s.mine.maxDepth||0)>1)),pets:Object.keys(s.pets||{}).length>0||(s.eggs||[]).length>0,abyss:(s.runes&&Object.keys(s.runes).length>0)||!!(s.cor&&s.cor.best)||!!(s.trial&&Object.keys(s.trial).length),rebirth:(s.rebirths||0)>0};
+ for(const k in UNL){const u=UNL[k];const met=(u.lv?(s.level||1)>=u.lv:true)&&(u.st?Math.max(s.bestStage||0,s.maxStage||0)>=u.st:true)&&(u.reb?(s.rebirths||0)>=u.reb:true);if(met||used[k])s.unl[k]=1}
+ for(const t of TABS)s.tut[t[0]]=1}
+function unlCheck(){if(!S.race)return;S.unl=S.unl||{};for(const k in UNL){if(S.unl[k]||!unlMet(k))continue;S.unl[k]=1;C.tutQ=C.tutQ||[];C.tutQ.push(k);log(`🔓 新功能開放：${TUT[k].t.replace('（新功能）','')}`,'gd');if(!C.off)fxBanner('🔓 '+TUT[k].t.replace('（新功能）',''),'leg');renderTabs()}}
+function tutPump(){if(C.off||C.simming||document.querySelector('.modal'))return;if(!S.race)return;const q=C.tutQ||[];if(q.length){const k=q.shift();S.tut=S.tut||{};S.tut[k]=1;modal(tutHtml(k,true));return}
+ S.tut=S.tut||{};if(TUT[tab]&&!S.tut[tab]&&tabOpen(tab)){S.tut[tab]=1;modal(tutHtml(tab,false))}}
+function renderTabs(){$('tabs').innerHTML=TABS.filter(t=>tabOpen(t[0])).map(([k,i,n,m])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}${m?' mobonly':''}" aria-label="${n}"><span class="ti">${i}</span><span>${n}</span>${dot(k)?'<i class="bd"></i>':''}</button>`).join('')}
 function renderTop(){
  const r=RACES[S.race]||RACES.human,req=B.xpReq(S.level);
- $('top').innerHTML=`<span class="logo">🕳️ 怪誕深淵</span><span class="res">💰 ${fmt(S.gold)}</span>`+['cu','fe','mi','st','gem','fos','ess'].filter(k=>k==='cu'||S.ore[k]>0).map(k=>`<span class="res" title="${ORE[k][1]}">${ORE[k][0]} ${fmt(S.ore[k])}</span>`).join('')+
+ $('top').innerHTML=`<span class="logo">🕳️ 怪誕深淵</span><span class="res">💰 ${fmt(S.gold)}</span>`+['cu','fe','mi','st','gem','fos','ess'].filter(k=>(k==='cu'&&tabOpen('mine'))||S.ore[k]>0).map(k=>`<span class="res" title="${ORE[k][1]}">${ORE[k][0]} ${fmt(S.ore[k])}</span>`).join('')+
  `<span class="res">${r.i} ${r.n} Lv.${S.level}</span><span class="xpw"><div class="bar xp"><i style="width:${Math.min(100,S.xp/req*100)}%"></i><span>${fmt(S.xp)}/${fmt(req)}</span></div></span><span class="res">🔁 ${S.rebirths}　👻 ${fmt(S.soul)}</span>`;
 }
 function renderLog(){logDirty=false;const h=LOG.map(l=>`<div class="${l.c||''}"><span class="mu">${l.t.toTimeString().slice(0,5)}</span> ${l.m}</div>`).join('')||'<span class="mu">還沒有事件</span>';$('log').innerHTML=h;if($('log2'))$('log2').innerHTML=h}
 const vLog=()=>`<div class="card"><h2>📜 事件日誌</h2><div class="log" id="log2" style="max-height:none"></div></div>`;
-function renderView(){renderTabs();const f={battle:vBattle,gear:vGear,talent:vTalent,skill:vSkill,train:vTrain,mine:vMine,pets:vPets,daily:vDaily,rebirth:vRebirth,abyss:vAbyss,guild:vGuild,ach:()=>vRec()+vAch(),guide:vGuide,log:vLog}[tab]||vBattle;{const V=$('view'),op=new Set([...V.querySelectorAll('details[open]>summary')].map(x=>x.textContent)),cl0=new Set([...V.querySelectorAll('details:not([open])>summary')].map(x=>x.textContent)),iv={};V.querySelectorAll('input[id]').forEach(x=>{if(x.type==='text'||!x.type||x.type==='search')iv[x.id]=x.value});
-  V.innerHTML=f();V.querySelectorAll('details>summary').forEach(x=>{if(op.has(x.textContent))x.parentNode.open=true;else if(cl0.has(x.textContent))x.parentNode.open=false});for(const id in iv){const x=document.getElementById(id);if(x&&iv[id]&&x.value!==iv[id]&&id!=='socNameIn')x.value=iv[id]}}if(tab==='log')renderLog();if(tab==='battle'){C.clDirty=true;C.mk='~';updBattle()}if(tab==='mine')updMine();if(tab==='skill')updSkill()}
+function renderView(){if(!tabOpen(tab))tab='battle';renderTabs();const f={battle:vBattle,gear:vGear,talent:vTalent,skill:vSkill,train:vTrain,mine:vMine,pets:vPets,daily:vDaily,rebirth:vRebirth,abyss:vAbyss,guild:vGuild,ach:()=>vRec()+vAch(),guide:vGuide,log:vLog}[tab]||vBattle;{const V=$('view'),op=new Set([...V.querySelectorAll('details[open]>summary')].map(x=>x.textContent)),cl0=new Set([...V.querySelectorAll('details:not([open])>summary')].map(x=>x.textContent)),iv={};V.querySelectorAll('input[id]').forEach(x=>{if(x.type==='text'||!x.type||x.type==='search')iv[x.id]=x.value});
+  V.innerHTML=(TUT[tab]?`<div class="tutb"><button data-a="tut" data-v="${tab}">❓ 這頁怎麼玩</button></div>`:'')+f();V.querySelectorAll('details>summary').forEach(x=>{if(op.has(x.textContent))x.parentNode.open=true;else if(cl0.has(x.textContent))x.parentNode.open=false});for(const id in iv){const x=document.getElementById(id);if(x&&iv[id]&&x.value!==iv[id]&&id!=='socNameIn')x.value=iv[id]}}if(tab==='log')renderLog();if(tab==='battle'){C.clDirty=true;C.mk='~';updBattle()}if(tab==='mine')updMine();if(tab==='skill')updSkill()}
 // ---- 戰鬥頁 ----
 const CLK=[['me','我方攻擊'],['en','敵方攻擊'],['fx','特效與狀態'],['loot','擊殺與戰利品']];
 function vBattle(){
@@ -1909,7 +1948,7 @@ function itemCard(it,where){
  const u=it.u?UNIQ[it.u]:null;const syn=u&&u.ks?(P.ks.has(u.ks)?'<span class="gd">✅ 特效已啟動</span>':'<span class="mu">特效尚未啟動（需要某個核心天賦）</span>'):'';
  const reEl=(it.afx.length||it.u||it.slot==='weapon')?`<button data-a="rf" data-v="${it.id}" title="洗詞綴（可鎖定）、重抽傳說特效、重鍛武器元素，確定後才覆蓋">🛠️ 重鑄</button>`:'';
  const btn=where==='bag'?`<button data-a="equip" data-v="${it.id}">裝備</button><button data-a="salv" data-v="${it.id}" ${it.lock||inGS(it)?'disabled':''}>分解</button><button data-a="lock" data-v="${it.id}">${it.lock?'🔒':'🔓'}</button>${reEl}`
-  :`<button data-a="enh" data-v="${it.slot}" ${it.p>=B.maxEnh||!canPay(enhCost(it))?'disabled':''}>強化 +${it.p+1}　${it.p>=B.maxEnh?'已滿':costStr(enhCost(it))}</button>${it.p<B.maxEnh?`<button data-a="enhMax" data-v="${it.slot}" ${canPay(enhCost(it))?'':'disabled'}>強化到最高</button>`:''}<button data-a="uneq" data-v="${it.slot}">卸下</button>${su('keep')?`<button data-a="heir" data-v="${it.slot}" class="${it.heir?'pri':''}">${it.heir?'★ 傳承':'☆ 傳承'}</button>`:''}${reEl}`;
+  :`<button data-a="enh" data-v="${it.slot}" ${it.p>=B.maxEnh||!canPay(enhCost(it))?'disabled':''}>強化 +${it.p+1}　${it.p>=B.maxEnh?'已滿':costStr(enhCost(it))}</button>${it.p<B.maxEnh?`<button data-a="enhMax" data-v="${it.slot}" ${canPay(enhCost(it))?'':'disabled'}>強化到最高</button>`:''}<button data-a="lock" data-v="${it.id}" class="${it.lock?'pri':''}" title="鎖定後，一鍵換上最強不會換掉它，卸下後也不會被分解">${it.lock?'🔒 已鎖定':'🔓 鎖定'}</button><button data-a="uneq" data-v="${it.slot}">卸下</button>${su('keep')?`<button data-a="heir" data-v="${it.slot}" class="${it.heir?'pri':''}">${it.heir?'★ 傳承':'☆ 傳承'}</button>`:''}${reEl}`;
  const st=it.set!=null?SETS[it.set]:null,sn=st?(P.setN[it.set]||0):0;
  const skH=it.sk&&SKILLS[it.sk.id]?`<div class="sm sset" style="border-color:#6fb6ff"><b style="color:#6fb6ff">✦ 自帶技能：${SKILLS[it.sk.id].n} Lv.${it.sk.lv}</b>（不佔出戰欄位）<div class="mu">${SKILLS[it.sk.id].d(it.sk.lv)}</div></div>`:'';
  const setH=st?`<div class="sm sset" style="border-color:${st.c}"><b style="color:${st.c}">${st.i} ${st.n}套裝</b> <span class="mu">已穿 ${sn}/4</span><div class="${sn>=2?'gd':'mu'}">2 件：${st.d2}</div><div class="${sn>=4?'gd':'mu'}">4 件：${st.d4}</div></div>`:'';
@@ -1933,7 +1972,7 @@ function vGear(){
  const groups=bagFilter==='all'?SLOTS.map(k=>[k,bag.filter(i=>i.slot===k)]).filter(g=>g[1].length):[[bagFilter,bag]];
  const body=groups.map(([k,list])=>`${bagFilter==='all'?`<h3 class="grp" style="color:${SLOTC[k]};border-color:${SLOTC[k]}">${SLOTI[k]} ${SLOTN[k]}（${list.length}）</h3>`:''}<div class="items">${list.map(i=>itemCard(i,'bag')).join('')}</div>`).join('')||'<span class="mu">這裡空空的，去打怪吧</span>';
  const fc=FORGE.map((f,i)=>{const c=f.c(S.maxStage);return`<button data-a="forge" data-v="${i}" ${canPay(c)&&roomFor(f.min+1,true)?'':'disabled'}>${f.n}（${f.d}）${costStr(c)}${roomFor(f.min+1,true)?'':' <span class="bad">（背包已滿，沒有可替換的裝備）</span>'}</button>`}).join(' ');
- return`<div class="card"><div class="row"><h2 style="margin:0">🎒 已裝備</h2><span class="sp"></span><button data-a="enhAll" title="從等級最低的裝備開始輪流強化，直到材料用完">🔨 全部強化</button><button class="pri" data-a="best">一鍵換上最強</button></div><div class="items" style="margin-top:8px">${eqH}</div></div>
+ return`<div class="card"><div class="row"><h2 style="margin:0">🎒 已裝備</h2><span class="sp"></span><button data-a="enhAll" title="從等級最低的裝備開始輪流強化，直到材料用完">🔨 全部強化</button><button class="pri" data-a="best" title="🔒 鎖定的部位不會被換掉">一鍵換上最強</button></div><div class="items" style="margin-top:8px">${eqH}</div></div>
  ${vGearSets()}
  ${vSets()}
  <div class="card"><h3>🔨 鍛造台（物品等級 = 最高關卡 ${S.maxStage}）</h3><div class="row sm" style="margin-bottom:6px">指定部位：<select id="fslot">${['random',...SLOTS].map(s=>`<option value="${s}" ${forgeSlot===s?'selected':''}>${s==='random'?'隨機':SLOTN[s]}</option>`).join('')}</select></div><div class="row">${fc}</div></div>
@@ -2062,7 +2101,7 @@ const gemDayAmt=()=>50+S.bestStage+10*S.rebirths;
 function vDaily(){dailyEnsure();const d=S.daily,t0=new Date();const mid=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1)-t0,gd=S.gemDay===dayKey();
  return`<div class="card" style="border-color:#5fb0ff"><div class="row"><h3 style="margin:0">💎 每日寶石礦脈</h3><span class="sp"></span>${gd?`<span class="gd">✔ 今天已領（${dur(mid/1000)}後再來）</span>`:`<button class="pri" data-a="gemDay">領取 💎${fmt(gemDayAmt())}</button>`}</div><p class="sm mu" style="margin:6px 0 0">每天一次，數量＝50＋最高關卡＋轉生次數×10。其他寶石來源：每日委託、首次突破新關卡（每關 1＋關卡÷20 顆）、挖礦（寶石晶洞最多）、探勘、分解史詩以上裝備、流浪商人。</p></div>
  <div class="card"><h2>📅 每日委託</h2><p class="sm mu">每天午夜換新（剩 ${dur(mid/1000)}）。全部完成再多給一顆寵物蛋${S.rebirths?'和一些魂晶':''}。</p>
- ${d.tasks.map((t,i)=>{const p=dProg(t),r=dReward(t);return`<div class="fighter" style="margin:8px 0"><div class="row"><b>${['★','★★','★★★'][t.lv]} ${t.n} ${fmt(t.g)}</b><span class="sp"></span><span class="sm">獎勵 💎${r.gem}、💰${fmt(r.gold)}</span>${t.claimed?'<span class="gd">✔ 已領取</span>':`<button class="${p>=t.g?'pri':''}" data-a="dclaim" data-v="${i}" ${p>=t.g?'':'disabled'}>領取</button>`}</div><div class="bar pt" style="margin-top:6px"><i style="width:${p/t.g*100}%"></i><span>${fmt(p)} / ${fmt(t.g)}</span></div></div>`}).join('')}
+ ${d.tasks.map((t,i)=>{const p=dProg(t),r=dReward(t);return`<div class="fighter" style="margin:8px 0"><div class="row"><b>${['★','★★','★★★'][t.lv]} ${t.n} ${fmt(t.g)}</b><span class="sp"></span><span class="sm">獎勵 💎${r.gem}、💰${fmt(r.gold)}</span>${(()=>{const D=DAILY.find(x=>x.k===t.k);return D&&!t.claimed&&p<t.g&&tabOpen(D.tab)?`<button data-a="tab" data-v="${D.tab}">➡️ 前往</button>`:''})()}${t.claimed?'<span class="gd">✔ 已領取</span>':`<button class="${p>=t.g?'pri':''}" data-a="dclaim" data-v="${i}" ${p>=t.g?'':'disabled'}>領取</button>`}</div><div class="bar pt" style="margin-top:6px"><i style="width:${p/t.g*100}%"></i><span>${fmt(p)} / ${fmt(t.g)}</span></div><div class="sm mu" style="margin-top:4px">💡 ${(DAILY.find(x=>x.k===t.k)||{}).h||''}</div></div>`}).join('')}
  <button class="pri" data-a="dclaimAll" ${d.tasks.some(t=>!t.claimed&&dProg(t)>=t.g)||(!d.bonus&&d.tasks.every(t=>t.claimed))?'':'disabled'}>📥 全部領取</button> <button data-a="dbonus" ${d.bonus||!d.tasks.every(t=>t.claimed)?'disabled':''}>${d.bonus?'✔ 今日全勤獎勵已領':'🎁 領取全勤獎勵'}</button></div>${vWeekly()}`}
 function vWeekly(){wbEnsure();const W=S.weekly,lock=S.bestStage<B.wbUnlock;
  const left=(WEEK0+(W.week+1)*WEEKMS-Date.now())/1000,ref=wbRef(),zi=W.week%10;
@@ -2076,6 +2115,8 @@ function vWeekly(){wbEnsure();const W=S.weekly,lock=S.bestStage<B.wbUnlock;
 // ---- 轉生頁 ----
 const firstBonus=()=>S.rebirths===0?B.firstRebirthMult:1;
 function soulGain(){return Math.floor(B.souls(S.maxStage)*(1+.15*su('harvest'))*firstBonus())}
+function vSettings(){return`<div class="card"><h3>⚙️ 畫面設定</h3><div class="row"><label class="ck"><input type="checkbox" data-a="uiT" data-v="anim" ${S.ui.anim!==0?'checked':''}> 角色動畫與特效</label><label class="ck"><input type="checkbox" data-a="uiT" data-v="nums" ${S.ui.nums!==0?'checked':''}> 傷害數字</label><label class="ck"><input type="checkbox" data-a="uiT" data-v="vib" ${S.ui.vib!==0?'checked':''}> 震動回饋（手機）</label></div><p class="sm mu">手機比較舊、覺得卡的話可以關掉。系統設定了「減少動態效果」時會自動改成靜態。</p></div>
+ <div class="card"><h3>💾 存檔</h3>${vSync()}<div class="row"><button data-a="save">立即存檔</button><button data-a="export">匯出存檔</button><button data-a="dl">下載存檔檔案</button><button data-a="import">匯入存檔</button><button data-a="wipe">刪檔重來</button></div></div>`}
 function vRebirth(){
  const g=soulGain();
  return`<div class="card"><h2>🔁 轉生</h2><p>最高第 <b>${S.maxStage}</b> 關，轉生可得 <b class="ac">👻 ${fmt(g)} 魂晶</b>${S.rebirths===0&&g>0?'<span class="gd">（含首次轉生加碼 ×3，另送一顆首領寵物蛋）</span>':''}（第 ${B.rebirthAt} 關起可轉生；之後每多 1 關魂晶 ×1.12）。</p>
@@ -2083,8 +2124,7 @@ function vRebirth(){
  <button class="pri" data-a="rebirth" ${g<1?'disabled':''}>轉生並選擇新種族</button></div>
  <div class="card"><h3>👻 魂晶商店（持有 ${fmt(S.soul)}）</h3><div class="scroll"><table><tbody>${Object.entries(SOUL).map(([k,s])=>{const n=su(k),c=s.c(n),mx=s.max&&n>=s.max;return`<tr><td>${s.n} Lv.${n}${s.max?'/'+s.max:''}<div class="sm mu">${s.d}</div></td><td><button data-a="soul" data-v="${k}" ${mx||S.soul<c?'disabled':''}>${mx?'已滿':'👻 '+c}</button>${mx?'':` <button data-a="soulMax" data-v="${k}" ${S.soul<c?'disabled':''}>最大</button>`}</td></tr>`}).join('')}</tbody></table></div></div>
  <div class="card"><h3>🧬 種族</h3><div class="races">${Object.entries(RACES).map(([k,r])=>`<div class="race fighter"><b>${r.i} ${r.n}</b> ${S.rebirths>=r.u?'':`<span class="bad sm">🔒 轉生 ${r.u} 次解鎖</span>`}<div class="sm">${r.d}</div></div>`).join('')}</div></div>
- <div class="card"><h3>⚙️ 畫面設定</h3><div class="row"><label class="ck"><input type="checkbox" data-a="uiT" data-v="anim" ${S.ui.anim!==0?'checked':''}> 角色動畫與特效</label><label class="ck"><input type="checkbox" data-a="uiT" data-v="nums" ${S.ui.nums!==0?'checked':''}> 傷害數字</label><label class="ck"><input type="checkbox" data-a="uiT" data-v="vib" ${S.ui.vib!==0?'checked':''}> 震動回饋（手機）</label></div><p class="sm mu">手機比較舊、覺得卡的話可以關掉。系統設定了「減少動態效果」時會自動改成靜態。</p></div>
- <div class="card"><h3>💾 存檔</h3>${vSync()}<div class="row"><button data-a="save">立即存檔</button><button data-a="export">匯出存檔</button><button data-a="dl">下載存檔檔案</button><button data-a="import">匯入存檔</button><button data-a="wipe">刪檔重來</button></div></div>`;
+${vSettings()}`;
 }
 // ---- 深淵分頁：圖鑑研究、試煉、迴廊、陣法 ----
 let besZone=0;
@@ -2305,7 +2345,8 @@ function vAch(){
  <div class="card"><h3>📊 生涯統計</h3><div class="stgrid">${[['擊殺',fmt(st.kills)],['首領',st.bosses],['菁英',st.elites],['寶箱怪',st.mimics],['金色哥布林',st.gobs],['陣亡',st.deaths],['格擋次數',st.blocks2],['累計傷害',fmt(st.dmg)],['最高單擊',fmt(st.maxHit)],['掉落裝備',st.items],['傳說/神話',st.leg+' / '+st.myth],['冰凍次數',st.freezes],['開採岩塊',fmt(st.blocks)],['探勘次數',st.exps],['孵化寵物',st.hatch],['委託完成',st.dailies],['商人交易',st.buys],['最高關卡',S.bestStage],['玩過種族',S.races.map(r=>RACES[r].i).join('')]].map(([a,b])=>`<div><span class="mu">${a}</span> ${b}</div>`).join('')}</div></div>`;
 }
 // ---- 說明 ----
-function vGuide(){
+function vGuide(){return vSettings()+vGuide0()}
+function vGuide0(){
  const ss=[1,10,20,30,40,50,60,80,100,150,200,300];
  return`<div class="card"><h2>📐 遊戲說明與公式</h2>
  <h3>核心循環</h3><p class="sm">打怪 → 金幣、經驗、裝備、寵物蛋 → 訓練、升級、點天賦 → 卡關 → 挖礦強化裝備、孵寵物、換打法 → 轉生拿魂晶 → 下一輪推得更遠。設計目標是「每天上來幾次，看看離線成果、花資源、調整方向」，能玩一個月以上。</p>
@@ -2339,6 +2380,8 @@ function multi(fn,probe,max){let n=0,last=probe();ACT._quiet=1;try{for(let i=0;i
 function fosToLevel(id,toMax){const p=S.pets[id];if(!p||p.lv>=pmax(p))return 0;let xp=B.petReq(p.lv)-p.xp;if(toMax)for(let l=p.lv+1;l<pmax(p);l++)xp+=B.petReq(l);return Math.ceil(xp/B.fosXp)}
 const LIGHTA=new Set(['castSk','skMode','skModeAll']);
 const ACT={
+ tut:v=>{if(TUT[v])modal(tutHtml(v,false))},
+ tutGo:v=>{if(!tabOpen(v))return;modal('');ACT.tab(v)},
  rainGo:()=>{const zi=rainZone(),cy=Math.floor((S.maxStage-1)/100);let st=cy*100+zi*10+1;if(st>S.maxStage)st=Math.max(1,st-100);if(st>S.maxStage)return no(`還沒推到 ${ZONES[zi].n}（第 ${zi*10+1} 關）`);if(goStage(st+Math.min(8,S.maxStage-st),true)){tab='battle'}},
  shinyUp:v=>{const p=S.pets[v];if(!p||!p.shiny)return;if(p.shiny>=5)return no('已經滿級');const c=SHC[p.shiny];if(rainN()<c)return no(`彩虹碎片不足：需要 ${c}，目前 ${rainN()}`);S.rain-=c;p.shiny++;log(`🌈 ${PETS[v].n} 的彩色升到 Lv.${p.shiny}（效果 ×${shinyMul(p).toFixed(2)}）`,'gd');recalc()},
  shinyNew:v=>{const p=S.pets[v];if(!p)return;if(p.shiny)return no('已經是彩色了');if(rainN()<SHNEW)return no(`彩虹碎片不足：需要 ${SHNEW}，目前 ${rainN()}`);S.rain-=SHNEW;p.shiny=1;log(`🌈 ${PETS[v].n} 變成了彩色！`,'gd');recalc()},
@@ -2354,7 +2397,7 @@ const ACT={
  castSk:v=>{const id=v;if(!ACTIVE.includes(id)||!isCast(id))return;const l=skLv(id);if(!l)return no('還沒學會這個技能');if(!C.e)return no('現在沒有敵人');if(C.cd[id]>0)return no(`${SKILLS[id].n} 還要 ${C.cd[id].toFixed(1)} 秒`);C.cd[id]=skCd(id);castSkill(id,l)},
  skMode:v=>{if(!ACTIVE.includes(v))return;S.skMan=S.skMan||{};if(S.skMan[v])delete S.skMan[v];else S.skMan[v]=true;C.skKey=''},
  skModeAll:v=>{S.skMan={};if(v==='1')for(const k of ACTIVE)S.skMan[k]=true;C.skKey=''},
- tab:v=>{tab=v;try{window.scrollTo(0,0)}catch(e){}setTimeout(()=>{const n=$('tabs'),b=n&&n.querySelector('button.on');if(b)n.scrollLeft=b.offsetLeft-n.clientWidth/2+b.offsetWidth/2},0)/* 只捲動底部分頁列本身；用 scrollIntoView 會在手機上把整個畫面（visual viewport）推走，變成一片空白 */},
+ tab:v=>{if(!tabOpen(v)){const u=UNL[v];return no(`🔒 「${(TABS.find(t=>t[0]===v)||[0,0,v])[2]}」要${u?u.d:''}才會開放`)}tab=v;try{window.scrollTo(0,0)}catch(e){}setTimeout(()=>{const n=$('tabs'),b=n&&n.querySelector('button.on');if(b)n.scrollLeft=b.offsetLeft-n.clientWidth/2+b.offsetWidth/2},0)/* 只捲動底部分頁列本身；用 scrollIntoView 會在手機上把整個畫面（visual viewport）推走，變成一片空白 */},
  talbr:v=>{if(BR.some(b=>b.id===v))talBr=v},
  wbGo:()=>{if(wbCan()){wbStart();try{window.scrollTo(0,0)}catch(e){}}},
  mark:v=>markBuy(v),
@@ -2379,7 +2422,7 @@ const ACT={
  bagUp:()=>{const c=bagCost();if(!c)return no('背包已經擴充到最大');if(!canPay(c))return no('材料不足：'+costStr(c));pay(c);S.bagUp=(S.bagUp||0)+1;log(`🎒 背包擴充到 ${bagMax()} 格`,'ac')},
  uneq:v=>{const it=S.equip[v];if(!it)return;if(S.bag.length>=bagMax()){log('背包滿了，無法卸下','bad');return}it.heir=false;S.bag.push(it);S.equip[v]=null},
  salv:v=>{const i=S.bag.findIndex(x=>x.id==v);if(i<0||S.bag[i].lock)return;if(inGS(S.bag[i]))return no('這件在裝備方案裡，先從方案移除（重新儲存方案）才能分解');salvage(S.bag.splice(i,1)[0])},
- lock:v=>{const it=S.bag.find(x=>x.id==v);if(it)it.lock=!it.lock},
+ lock:v=>{const it=findIt(v);if(it){it.lock=!it.lock;if(Object.values(S.equip).includes(it))log(it.lock?`🔒 鎖定 ${esc(it.n||'裝備')}：一鍵換上最強時不會換掉它`:`🔓 解除鎖定`,'ac')}},
  salvAll:()=>{let n=0;S.bag=S.bag.filter(it=>{if(it.lock||it.r>=4||it.set!=null||inGS(it))return true;salvage(it,true);n++;return false});if(n)log(`♻️ 分解了 ${n} 件裝備`)},
  as:(v,el)=>{S.autoSalv[+v]=el.checked},
  autoTrain:(v,el)=>{S.autoTrain=el.checked},
@@ -2463,7 +2506,7 @@ const ACT={
   trackRar(it.r);recalc();save();log(`⬆️ ${esc(it.n)} 升階為 <span style="color:${RAR[it.r].c}">${RAR[it.r].n}</span>！`,'ac');C.rfTop=true;rfView()},
  rfOk:()=>{const it=findIt(C.rfId),pd=C.rf;if(!it||!pd||pd.id!==it.id)return;if(pd.kind==='afx')it.afx=pd.afx;else if(pd.kind==='u'){it.u=pd.u;it.n=UNIQ[it.u].n}else{it.el=pd.el;log(`🔮 武器元素變成了 ${EL[it.el].join('')}`)}C.rf=null;recalc();log('🛠️ 已採用新的重鑄結果');save();rfView()},
  rfNo:()=>{C.rf=null;log('↩️ 保留原本的屬性（花掉的材料不退還）');rfView()},
- best:()=>{for(const s of SLOTS){if(S.race==='slime'&&s==='helm')continue;let best=null,bp=powerOf(calcStats());for(const it of S.bag.filter(x=>x.slot===s)){const eq=Object.assign({},S.equip);eq[s]=it;const p=powerOf(calcStats(eq));if(p>bp){bp=p;best=it}}if(best)ACT.equip(best.id);recalc()}},
+ best:()=>{let kept=0;for(const s of SLOTS){if(S.race==='slime'&&s==='helm')continue;if(S.equip[s]&&S.equip[s].lock){kept++;continue}let best=null,bp=powerOf(calcStats());for(const it of S.bag.filter(x=>x.slot===s)){const eq=Object.assign({},S.equip);eq[s]=it;const p=powerOf(calcStats(eq));if(p>bp){bp=p;best=it}}if(best)ACT.equip(best.id);recalc()}if(kept)log(`🔒 ${kept} 個鎖定的部位保持不變`,'ac')},
  forge:v=>{const f=FORGE[+v];if(!f)return;const c=f.c(S.maxStage);if(!roomFor(f.min+1,true))return no('背包已滿，而且沒有比鍛造品差的裝備可以替換');if(!canPay(c))return no('鍛造材料不足：'+costStr(c));pay(c);const r=Math.max(f.min,rollRarity(f.bonus+P.rarity));roomFor(r);const it=makeItem(S.maxStage,r,forgeSlot==='random'?null:forgeSlot);trackRar(r);S.bag.push(it);log(`🔨 鍛造出 <span style="color:${RAR[r].c}">${esc(it.n)}</span>`)},
  tal:v=>{const t=TAL[v];if(!t)return;const one=()=>{const r=S.tal[v]||0;if(r>=t.max||tpTotal()-tpSpent()<t.cost||brPts(t.b)<TIER_REQ[t.t])return;S.tal[v]=r+1};const n=talMaxMode?multi(one,()=>S.tal[v]||0,5000):(one(),1);if(t.ks&&S.tal[v])log(`🌟 習得核心天賦 ${t.n}`,'ac')},
  talMaxT:()=>{talMaxMode=!talMaxMode},
@@ -2508,7 +2551,7 @@ const ACT={
  soulMax:v=>{const s=SOUL[v];if(!s)return;const n=multi(()=>ACT.soul(v),()=>su(v),200);if(!n)return ACT.soul(v);log(`👻 ${s.n} 升了 ${n} 級（Lv.${su(v)}）`)},
  rebirth:()=>{if(soulGain()>=1)raceModal(true)},
  doRebirth:v=>{const g=soulGain();if(g<1||!RACES[v])return;if(C.wb)endWeekly('away');if(C.md)mdEnd(false,'away');const first=S.rebirths===0;const o=S,ns=newState(),kept={};let n=0;for(const s of SLOTS){const it=o.equip[s];if(it&&it.heir&&n<su('keep')){kept[s]=it;n++}}
-  for(const k of ['soulUp','mine','ore','itemId','st','autoSalv','autoTrain','bestStage','ach','pets','petEq','eggs','incub','daily','ui','weekly','marks','markUp','skOrder','skEq','skMan','relics','leg','varS','varC','rain','gearSets','bes','besClaim','trial','trialTp','cor','runes','fus','wtr','rec','soc','raidD','ev','friends','bagUp'])ns[k]=o[k];
+  for(const k of ['soulUp','mine','ore','itemId','st','autoSalv','autoTrain','bestStage','ach','pets','petEq','eggs','incub','daily','ui','weekly','marks','markUp','skOrder','skEq','skMan','relics','leg','varS','varC','rain','unl','tut','gearSets','bes','besClaim','trial','trialTp','cor','runes','fus','wtr','rec','soc','raidD','ev','friends','bagUp'])ns[k]=o[k];
   Object.assign(ns,{race:v,soul:o.soul+g,soulTotal:o.soulTotal+g,rebirths:o.rebirths+1,races:o.races.includes(v)?o.races:o.races.concat(v)});
   for(const s in kept)ns.equip[s]=kept[s];const st=Math.max(1,Math.min(1+5*su('start'),Math.floor(o.maxStage/2)));ns.stage=ns.maxStage=st;
   S=ns;C=newC();recalc();S.hp=P.hp;spawn();modal('');tab='battle';log(`🔁 第 ${S.rebirths} 次轉生！成為 ${RACES[v].i}${RACES[v].n}，獲得 👻${g}${first?'（首次加碼 ×3）':''}`,'ac');
