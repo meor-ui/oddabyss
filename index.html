@@ -300,6 +300,8 @@ body.anim .spk{animation:spk 1.4s ease-in-out infinite}
 #tabs .nxt{opacity:.7}
 .tag[data-a]{cursor:pointer}
 .fx-glyph.six b{font-size:40px}.fx-glyph b i{display:block;font-size:13px;font-style:normal;font-weight:900;color:#ffd34d;text-shadow:0 0 6px #000;white-space:nowrap}.fx-glyph.low b{font-size:24px}
+.dsl{display:flex;flex-direction:column;gap:5px;margin-top:8px}.dsr{display:grid;grid-template-columns:8.5em 1fr 6.8em;gap:8px;align-items:center;font-size:13px}.dsn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsb{height:12px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}.dsb i{display:block;height:100%;border-radius:6px}.dsv{text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}.dsv small{font-size:11px}
+@media(max-width:420px){.dsr{grid-template-columns:6.6em 1fr 6.4em;font-size:12px}}.dsv small{white-space:nowrap}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -915,7 +917,7 @@ const newState=()=>({v:4,syncBase:0,activeSec:0,relics:{},skOrder:[],skOff:{},sk
  st:{kills:0,bosses:0,deaths:0,dmg:0,maxHit:0,items:0,elites:0,mimics:0,gobs:0,freezes:0,six:0,sc:0,leg:0,myth:0,broke:0,thornBoss:0,scam:0,buys:0,blocks:0,blocks2:0,enh:0,salv:0,hatch:0,exps:0,dailies:0,wb:0,wbMax:0,sets:0},
  ach:{},races:[],tb:{gold:0,xp:0,dmg:0},pets:{},petEq:[],eggs:[],incub:[],daily:null,gemDay:'',gearSets:[],bes:{},besClaim:[],fus:[],wtr:null,rec:{},bagUp:0,ev:null,friends:[],soc:{name:'',guild:null,ally:null,wk:null,gwk:null},raidD:null,trial:{},trialTp:0,cor:{coin:0,best:0,runs:0,up:{},ms:[]},runes:{inv:[],grid:[null,null,null,null,null,null,null,null,null]},ui:{me:1,en:1,fx:1,loot:1},
  rate:{g:0,x:0,k:0},last:Date.now(),itemId:1});
-const newC=()=>({fxs:[],fxSlT:0,ink:0,ovf:0,mob:0,glut:0,glutSt:0,chEl:null,rw:[],rwT:0,rwAcc:0,decoy:null,invul:0,steal:null,fxq:[],fxHurt:0,fxHeal:{},fxHT:0,hs:{},hraw:0,htk:0,hwin:0,hrate:null,hlog:{},fxKill:null,fxBan:[],fxSw:0,wcLv:0,hreg:0,psh:0,pshT:0,dly:[],skGap:0,pq:[],swing:0,carry:0,spill:0,over:0,spawnT:0,atkT:0,cd:{},wc:0,wcv:0,pend:[],hist:[],atkCount:0,reviveCd:0,phoenixCd:0,angelCd:0,jokerT:1,jokerKs:[],catAcc:0,dragonT:8,rest:0,bossT:0,mirrorB:0,interestT:10,trainT:10,dmgTick:0,dps:0,secT:0,secG:0,secX:0,secK:0,feed:[],recalcT:0,queue:[],sixRun:0,merch:null,merchT:200,mk:'',lastTp:-1,petT:{},agg:{},aggT:.5,cl:[],clDirty:true,off:null,simming:false});
+const newC=()=>({dsCur:{},dsHist:[],dsAll:{},fxs:[],fxSlT:0,ink:0,ovf:0,mob:0,glut:0,glutSt:0,chEl:null,rw:[],rwT:0,rwAcc:0,decoy:null,invul:0,steal:null,fxq:[],fxHurt:0,fxHeal:{},fxHT:0,hs:{},hraw:0,htk:0,hwin:0,hrate:null,hlog:{},fxKill:null,fxBan:[],fxSw:0,wcLv:0,hreg:0,psh:0,pshT:0,dly:[],skGap:0,pq:[],swing:0,carry:0,spill:0,over:0,spawnT:0,atkT:0,cd:{},wc:0,wcv:0,pend:[],hist:[],atkCount:0,reviveCd:0,phoenixCd:0,angelCd:0,jokerT:1,jokerKs:[],catAcc:0,dragonT:8,rest:0,bossT:0,mirrorB:0,interestT:10,trainT:10,dmgTick:0,dps:0,secT:0,secG:0,secX:0,secK:0,feed:[],recalcT:0,queue:[],sixRun:0,merch:null,merchT:200,mk:'',lastTp:-1,petT:{},agg:{},aggT:.5,cl:[],clDirty:true,off:null,simming:false});
 let S=newState(), C=newC(), P=null, LOG=[], logDirty=true, tab='battle', talBr='str', ptrDown=false, forgeSlot='random', talMaxMode=false, labZone=0, bagFilter='all', bagSort='r', setBook=false, expZone='copper';
 const KEY='oddabyss_save_v1';
 function normalize(o){const d=newState(),s=Object.assign(newState(),o||{});for(const k of ['ore','mine','train','st','rate','tb','equip','ui'])s[k]=Object.assign(d[k],(o&&o[k])||{});
@@ -1209,6 +1211,7 @@ function hit(d,el,src,cr,wt){
  }
  if(e.shield>0){const a=Math.min(e.shield,d);e.shield-=a;d-=a;if(e.shield<=0)cl('fx',`🛡️ ${esc(e.n)} 的護盾被打破了！`)}
  if(!C.off&&tab==='battle'&&C.fxq.length<60)C.fxq.push([d,src,cr]);
+ if(!C.off&&d>0){const dk=src==='dot'?'dot_'+el:src;C.dsCur[dk]=(C.dsCur[dk]||0)+d}
  e.hp-=d;C.dmgTick+=d;C.rwAcc+=d;if(e.md&&hasCurse('mirror')&&d>0)C.mirAcc=(C.mirAcc||0)+d*.02;S.st.dmg+=d;if(d>S.st.maxHit)S.st.maxHit=d;agg(src,d,cr);
  if(e.wk){if(C.wb)C.wb.dmg+=d;if(C.md&&(C.md.type==='raid'||C.md.type==='gboss')){C.md.dmg+=d;if(e.hp<=0){const gb=C.md.type==='gboss',st=gb?gbStage(gbTotal(guildOf())+C.md.dmg):raidStage(raidTotal()+C.md.dmg),nm=gb?'🏰 公會首領':'🌋 世界首領';if(st.k+1!==e.rk){feed(`${nm} 擊破到第 ${st.k} 階！`);cl('fx',`${nm}被打到第 ${st.k+1} 階！`)}e.rk=st.k+1;e.maxHp=st.need;e.hp=Math.max(1,st.need-st.into);e.n=`${nm}・第 ${st.k+1} 階`;return d}}if(e.hp<=0)e.hp=e.maxHp-((-e.hp)%e.maxHp)}
  if(src!=='dot'&&src!=='spill'&&P.ls>0)heal(d*P.ls*(el==='dark'?1.5:1)*(has('deathwish')&&S.hp<P.hp*.3?2:1),'ls');
@@ -1678,7 +1681,7 @@ function tick(dt){
  C.dps=C.dps*.97+(C.dmgTick/dt)*.03;C.dmgTick=0;
  if(!C.off){C.hwin+=dt;if(C.hwin>=10){const r={};for(const k in C.hs)r[k]=C.hs[k]/C.hwin;C.hrate={r,tot:Object.values(C.hs).reduce((a,b)=>a+b,0)/C.hwin,raw:C.hraw/C.hwin,tk:C.htk/C.hwin};C.hs={};C.hraw=0;C.htk=0;C.hwin=0}}
  C.aggT-=dt;if(C.aggT<=0){C.aggT=.5;flushAgg()}
- C.secT+=dt;if(C.secT>=1){achCheck();incubTick();dailyEnsure();wbEnsure();if(!C.off){S.rate.g=S.rate.g*.97+C.secG*.03;S.rate.x=S.rate.x*.97+C.secX*.03;S.rate.k=S.rate.k*.97+C.secK*.03}C.secT=0;C.secG=C.secX=C.secK=0}
+ C.secT+=dt;if(C.secT>=1){if(!C.off){C.dsHist.push(C.dsCur);if(C.dsHist.length>30)C.dsHist.shift();for(const k in C.dsCur)C.dsAll[k]=(C.dsAll[k]||0)+C.dsCur[k];C.dsCur={}}achCheck();incubTick();dailyEnsure();wbEnsure();if(!C.off){S.rate.g=S.rate.g*.97+C.secG*.03;S.rate.x=S.rate.x*.97+C.secX*.03;S.rate.k=S.rate.k*.97+C.secK*.03}C.secT=0;C.secG=C.secX=C.secK=0}
  C.recalcT-=dt;if(C.recalcT<=0){C.recalcT=C.off?2:.5;recalc()}
 }
 // ---- 離線模擬（真的把戰鬥跑一遍，效率較低） ----
@@ -1789,6 +1792,17 @@ function renderView(){if(!tabOpen(tab))tab='battle';renderTabs();const f={battle
   V.innerHTML=(TUT[tab]?`<div class="tutb"><button data-a="tut" data-v="${tab}">❓ 這頁怎麼玩</button></div>`:'')+f();V.querySelectorAll('details>summary').forEach(x=>{if(op.has(x.textContent))x.parentNode.open=true;else if(cl0.has(x.textContent))x.parentNode.open=false});for(const id in iv){const x=document.getElementById(id);if(x&&iv[id]&&x.value!==iv[id]&&id!=='socNameIn')x.value=iv[id]}}if(tab==='log')renderLog();if(tab==='battle'){C.clDirty=true;C.mk='~';updBattle()}if(tab==='mine')updMine();if(tab==='skill')updSkill()}
 // ---- 戰鬥頁 ----
 const CLK=[['me','我方攻擊'],['en','敵方攻擊'],['fx','特效與狀態'],['loot','擊殺與戰利品']];
+
+// ===== v17.2：傷害來源面板 =====
+const DSN={atk:['⚔️ 普攻','#ffb648'],clone:['👥 分身','#c77dff'],rang:['🪃 迴旋鏢','#7ee08a'],echo:['⏳ 時間回聲','#9ad0ff'],chain:['⚡ 連鎖閃電／落雷','#ffe066'],pet:['🐱 貓群','#ffa8c8'],comp:['🐾 寵物','#ff8ad8'],skill:['✨ 技能','#5fb0ff'],thorns:['🌵 反彈','#8fd06a'],spill:['🌀 溢出傷害','#b48cff'],dot_poison:['☠️ 毒','#9be37a'],dot_fire:['🔥 燃燒','#ff7a3a'],dot_dark:['🌑 暗蝕','#8a6ac8'],dot_phys:['🩸 流血','#e05a5a'],dot_ice:['❄️ 凍傷','#8fd3ff'],dot_thunder:['⚡ 感電','#ffe066']};
+const dsName=k=>(DSN[k]||[AGN[k]||k])[0],dsCol=k=>(DSN[k]||[0,'#a8a8b8'])[1];
+let C_DSMODE='w';
+function dsPanel(){const all=C_DSMODE==='all',src=all?C.dsAll:(()=>{const o={};for(const h of C.dsHist)for(const k in h)o[k]=(o[k]||0)+h[k];return o})();
+ const secs=all?null:Math.max(1,C.dsHist.length),tot=Object.values(src).reduce((a,b)=>a+b,0);
+ const rows=Object.entries(src).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+ const head='';
+ if(!tot)return head+'<p class="sm mu">打一下怪就會開始統計</p>';
+ return head+`<div class="dsl">${rows.map(([k,v])=>{const p=v/tot;return`<div class="dsr"><span class="dsn">${dsName(k)}</span><span class="dsb"><i style="width:${(p*100).toFixed(1)}%;background:${dsCol(k)}"></i></span><span class="dsv">${pct(p)}<br><small class="mu">${all?fmt(v):fmt(v/secs)+'/秒'}</small></span></div>`}).join('')}</div>`+(rows.length>1?`<p class="sm mu" style="margin:6px 0 0">💡 最大來源是 <b>${dsName(rows[0][0])}</b>（${pct(rows[0][1]/tot)}）。想變強就優先加強它相關的天賦、裝備詞綴；佔比很低的可以考慮換掉。</p>`:'')}
 function vBattle(){
  return`<div class="card"><div class="row"><h2 id="b-stage" style="margin:0"></h2><span class="sp"></span>
  <div class="row bb"><button data-a="stage" data-v="-1">◀ 上一關</button><button data-a="stage" data-v="1">下一關 ▶</button><button data-a="map">🗺️ 地圖</button>
@@ -1797,7 +1811,7 @@ function vBattle(){
  <div class="arena" id="b-arena"><div class="scene" id="b-scene"></div><div class="fighter"><div class="fname" id="b-pn"></div><div class="spr" id="b-spp"><span class="s"></span></div><div class="bar hp"><i id="b-php"></i><span id="b-phpt"></span></div><div class="bar sw" title="下一次普攻"><i id="b-sw"></i></div><div class="tags" id="b-ks"></div><div class="feed" id="b-feed"></div></div>
  <div class="fighter"><div class="fname" id="b-en"></div><div class="spr" id="b-spe"><span class="s"></span></div><div class="bar ehp"><i id="b-ehp"></i><span id="b-ehpt"></span></div><div id="b-ult"></div><div class="tags" id="b-es"></div><div class="sm mu" id="b-eres" style="margin-top:6px"></div><div id="b-boss" style="margin-top:8px"></div></div></div></div>
  <div class="card"><div class="row" style="margin-bottom:6px"><h3 style="margin:0">⚔️ 戰鬥紀錄</h3><span class="sp"></span>${CLK.map(([k,n])=>`<button class="chip ${S.ui[k]?'on':''}" data-a="clf" data-v="${k}">${n}</button>`).join('')}</div><div class="cl" id="b-cl"></div></div>
- <div id="b-merch"></div><div class="card"><h3>📊 即時數據</h3><div class="stgrid" id="b-stats"></div><p class="sm" id="b-heal" style="margin:8px 0 0"></p></div>`;
+ <div id="b-merch"></div><div class="card"><h3>📊 即時數據</h3><div class="stgrid" id="b-stats"></div><p class="sm" id="b-heal" style="margin:8px 0 0"></p><div class="row" style="margin-top:10px"><h3 style="margin:0">🎯 傷害來源</h3><span class="sp"></span><button class="chip on" data-a="dsMode" data-v="w" id="ds-w">近 30 秒</button><button class="chip" data-a="dsMode" data-v="all" id="ds-all">這次上線累計</button></div><div id="b-ds"></div></div>`;
 }
 // ---- 戰鬥特效 ----
 function buzz(ms){try{if(!C.off&&S.ui.vib!==0&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
@@ -1970,6 +1984,7 @@ function updBattle(){
  const red=Math.min(B.defCap,P.def/(P.def+B.defK(S.stage)));
  const s=[['⚔️ 物理攻擊',fmt(physAtk())],['🔮 奧術攻擊',fmt(arcAtk())],['🗡️ 每下普攻',fmt(P.swing*buffAtk())],['💨 攻擊間隔',(1/P.aps).toFixed(2)+' 秒'],['⚡ 攻速加成',pct(P.spd-1)],['🎯 暴擊',pct(P.crit)],['💥 暴傷',pct(P.critDmg)],['🛡️ 防禦減傷',pct(red)],['🧱 格擋',pct(P.block)],['🌫️ 閃避',pct(P.dodge)],['🩸 吸血',pct(P.ls)],['💚 每秒回復',C.hrate?`<span class="gd">+${fmt(C.hrate.tot)}</span>`:'統計中…'],['💔 每秒受傷',C.hrate?fmt(C.hrate.tk):'統計中…'],['🗡️ 武器元素',EL[P.wEl].join('')],
   ['📈 實際 DPS',fmt(C.dps)],['💰 金幣/秒',fmt(S.rate.g)],['✨ 經驗/秒',fmt(S.rate.x)],['💀 最高單擊',fmt(S.st.maxHit)],['👻 魂晶加成',pct(B.soulMult(S.soulTotal)-1)]];
+ {const el=$('b-ds');if(el){const kk=C_DSMODE+':'+Math.floor(Date.now()/2000);if(el.dataset.k!==kk){el.dataset.k=kk;el.innerHTML=dsPanel()}}}
  $('b-stats').innerHTML=s.map(([a,b])=>`<div><span class="mu">${a}</span> ${b}</div>`).join('');
  {const h=C.hrate,el=$('b-heal');let t='';if(h){const ks=Object.keys(h.r).filter(k=>h.r[k]>0).sort((a,b)=>h.r[b]-h.r[a]);const waste=h.raw>0?Math.max(0,1-h.tot/h.raw):0;
   t=ks.length?`<span class="mu">近 10 秒回復來源：</span>`+ks.map(k=>`${HSRC[k]} <b class="gd">+${fmt(h.r[k])}/秒</b>（${pct(h.r[k]/h.tot)}）`).join('・')+(waste>.05?`<br><span class="mu">另有 ${waste>.99?'超過 99%':pct(waste)} 的回復因為已經滿血而浪費</span>`:''):(h.raw>0&&h.tk<=0?'<span class="mu">近 10 秒一直是滿血，回復都溢出了</span>':'<span class="mu">近 10 秒沒有補到血</span>');
@@ -2417,8 +2432,9 @@ const no=m=>{if(!ACT._quiet)log('❌ '+m,'bad')};
 function multi(fn,probe,max){let n=0,last=probe();ACT._quiet=1;try{for(let i=0;i<(max||1000);i++){fn();const v=probe();if(v===last)break;last=v;n++}}finally{ACT._quiet=0}return n}
 // 寵物升到下一級（或滿級）需要幾塊化石
 function fosToLevel(id,toMax){const p=S.pets[id];if(!p||p.lv>=pmax(p))return 0;let xp=B.petReq(p.lv)-p.xp;if(toMax)for(let l=p.lv+1;l<pmax(p);l++)xp+=B.petReq(l);return Math.ceil(xp/B.fosXp)}
-const LIGHTA=new Set(['castSk','skMode','skModeAll','ksInfo','gdClaim']);
+const LIGHTA=new Set(['dsMode','castSk','skMode','skModeAll','ksInfo','gdClaim']);
 const ACT={
+ dsMode:v=>{C_DSMODE=v==='all'?'all':'w';const el=$('b-ds');if(el){el.dataset.k='';el.innerHTML=dsPanel()}const a=$('ds-w'),b=$('ds-all');if(a&&b){a.classList.toggle('on',C_DSMODE==='w');b.classList.toggle('on',C_DSMODE==='all')}},
  gdClaim:()=>{const g=gdCur();if(!g)return;if(!g.c())return no('目標還沒完成');if(g.r.gem)S.ore.gem+=g.r.gem;if(g.r.gold)S.gold+=gdGold(g.r.gold);log(`🧭 完成新手目標「${g.n}」：${g.r.gem?'💎'+g.r.gem:'💰'+fmt(gdGold(g.r.gold))}`,'gd');S.gd=(S.gd||0)+1;if(S.gd>=GUIDE.length)log('🎉 新手引導全部完成！','gd')},
  nextUnl:()=>modal(vNext()),
  ksInfo:v=>{const t=TAL[v];if(!t)return;toast(`<b>${t.n}</b>：${typeof t.d==='function'?t.d(1):t.d}${ksStat(v)}`)},
