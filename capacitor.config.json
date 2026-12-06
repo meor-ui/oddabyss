@@ -1,0 +1,10 @@
+{
+  "appId": "com.meorui.oddabyss",
+  "appName": "怪誕深淵放置錄",
+  "webDir": "www",
+  "backgroundColor": "#120f18",
+  "android": {
+    "backgroundColor": "#120f18",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

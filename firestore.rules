@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 多人資料：每個人都能讀，只能寫自己的那一份（文件 id = 自己的匿名帳號 id）
+    match /{col}/{uid} {
+      allow read: if request.auth != null
+        && col in ['players', 'raid', 'guilds', 'chat', 'gtech', 'gifts', 'help', 'gboss'];
+      allow write: if request.auth != null && request.auth.uid == uid
+        && col in ['players', 'raid', 'guilds', 'chat', 'gtech', 'gifts', 'help', 'gboss']
+        && request.resource.data.size() < 30;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
