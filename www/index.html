@@ -302,6 +302,7 @@ body.anim .spk{animation:spk 1.4s ease-in-out infinite}
 .fx-glyph.six b{font-size:40px}.fx-glyph b i{display:block;font-size:13px;font-style:normal;font-weight:900;color:#ffd34d;text-shadow:0 0 6px #000;white-space:nowrap}.fx-glyph.low b{font-size:24px}
 .dsl{display:flex;flex-direction:column;gap:5px;margin-top:8px}.dsr{display:grid;grid-template-columns:8.5em 1fr 6.8em;gap:8px;align-items:center;font-size:13px}.dsn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dsb{height:12px;background:rgba(255,255,255,.06);border-radius:6px;overflow:hidden}.dsb i{display:block;height:100%;border-radius:6px}.dsv{text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}.dsv small{font-size:11px}
 @media(max-width:420px){.dsr{grid-template-columns:6.6em 1fr 6.4em;font-size:12px}}.dsv small{white-space:nowrap}
+.gi.hero .ray{transform-box:view-box;transform-origin:50px 50px}body.anim .gi.hero .ray{animation:raySpin 14s linear infinite}@keyframes raySpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.gi.hero .ray{animation:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -463,53 +464,39 @@ const ART=(()=>{
  M.mimic=(c,d,e)=>shadow+`<rect x="14" y="56" width="72" height="36" rx="5" fill="${c}" ${ow}/><path d="M14 70 L86 70" stroke="${d}" stroke-width="4"/>`+`<path d="M12 56 Q14 24 50 22 Q86 24 88 56Z" fill="${c}" ${ow}/><path d="M12 50 L88 50" stroke="${d}" stroke-width="4"/><rect x="44" y="44" width="12" height="12" rx="2" fill="#ffd34d" ${ow}/>`+`<path d="M16 56 L84 56 L84 62 L16 62Z" fill="#5a1020"/>`+[20,30,40,50,60,70,80].map(x=>`<path d="M${x-3} 56 L${x} 61 L${x+3} 56Z" fill="#fff"/>`).join('')+`<path d="M46 60 Q44 74 54 78 Q60 80 58 88" stroke="#ff7a9a" stroke-width="5" fill="none" stroke-linecap="round"/>`+aeye(32,36,6,e)+aeye(68,36,6,e,1)+blush(44,26);
  M.dragon=(c,d,e)=>shadow+wingsBat(sh(c,-.3))+`<path d="M62 86 Q88 92 92 74 L96 76 L92 70" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`+legs(sh(c,-.2))+torso(sh(c,.15))+`<ellipse cx="50" cy="78" rx="8" ry="10" fill="#ffd8a0"/>`+arms(c)+`<path d="M30 26 L22 6 L38 20Z M70 26 L78 6 L62 20Z" fill="#ffd8a0" ${ow}/>`+head(c,42,26)+eyes(42,7.5,e,11)+blush(53,18)+mouth.fang(56)+`<circle cx="44" cy="52" r="1.2" fill="${OL}"/><circle cx="56" cy="52" r="1.2" fill="${OL}"/>`;
  M.colossus=(c,d,e)=>M.golem(c,d,e,{spikes:1});
- // --- Q 版角色：可愛手遊風（明亮配色、柔和陰影、亮晶晶大眼） ---
- const ceye=(x,y,s,c,flip)=>`<ellipse cx="${x}" cy="${y}" rx="${s*.8}" ry="${s*1.05}" fill="#fff"/><ellipse cx="${x}" cy="${y+s*.15}" rx="${s*.66}" ry="${s*.88}" fill="${c}"/><ellipse cx="${x}" cy="${y+s*.5}" rx="${s*.5}" ry="${s*.42}" fill="${sh(c,.45)}"/><ellipse cx="${x}" cy="${y+s*.08}" rx="${s*.36}" ry="${s*.5}" fill="${sh(c,-.6)}"/><circle cx="${x+(flip?s*.25:-s*.25)}" cy="${y-s*.32}" r="${s*.3}" fill="#fff"/><circle cx="${x+(flip?-s*.22:s*.22)}" cy="${y+s*.45}" r="${s*.14}" fill="#fff"/><path d="M${x-s*.95} ${y-s*.5} Q${x} ${y-s*1.35} ${x+s*.95} ${y-s*.5}" stroke="#2a1e2e" stroke-width="${s*.34}" fill="none" stroke-linecap="round"/><path d="M${x+(flip?-s*.9:s*.9)} ${y-s*.6} l${flip?-s*.35:s*.35} ${-s*.25}" stroke="#2a1e2e" stroke-width="${s*.22}" stroke-linecap="round"/>`;
- const hero=(o)=>{const bc=o.bc,a=o.armor,ad=sh(a,-.35),al=sh(a,.35),cp=o.cape||'#d94a5a',sk=o.skin||'#ffe4d2',hr=o.hair||'#5a3a2a',hl=sh(hr,.45),e=o.eye||'#3a7ad8',w=o.weapon;
-  const wp=w==='greatsword'?`<path d="M72 80 L86 22 L92 20 L92 26 L78 82Z" fill="${bc||'#e6edf5'}" ${ow}/><path d="M80 70 L90 26" stroke="#fff" stroke-width="1.6" opacity=".8"/><path d="M68 76 L84 82" stroke="#e0a030" stroke-width="5" stroke-linecap="round"/><circle cx="76" cy="79" r="2.4" fill="#ff5a7a"/>`
-   :w==='axe'?`<path d="M74 92 L80 30" stroke="#8a5a2a" stroke-width="4.5" stroke-linecap="round"/><path d="M80 30 Q100 24 98 46 Q92 52 78 48Z" fill="${bc||'#d8e0e8'}" ${ow}/><path d="M84 32 Q94 32 94 42" stroke="#fff" stroke-width="1.6" fill="none"/>`
-   :w==='bow'?`<path d="M78 22 Q98 56 78 90" stroke="${bc||'#c8843a'}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 22 L78 90" stroke="#fff" stroke-width="1"/><circle cx="88" cy="56" r="3" fill="#7ee0a0" ${ow}/>`
-   :w==='cleaver'?`<path d="M74 92 L76 56" stroke="#6a3a1a" stroke-width="4.5"/><path d="M72 58 L96 50 L96 24 L72 30Z" fill="${bc||'#c8d0d8'}" ${ow}/><path d="M76 34 L92 28" stroke="#fff" stroke-width="1.6"/>`
-   :w==='scythe'?`<path d="M78 94 L80 22" stroke="#6a4a8a" stroke-width="3.5"/><path d="M80 22 Q58 12 42 30 Q62 22 80 30Z" fill="${bc||'#e6edf5'}" ${ow}/><circle cx="80" cy="22" r="3" fill="#c8a0ff" ${ow}/>`
-   :w==='daggers'?`<path d="M70 76 L86 52 L89 55 L74 78Z M30 76 L14 52 L11 55 L26 78Z" fill="${bc||'#e6edf5'}" ${ow}/>`
-   :w==='blade'?`<path d="M70 78 L94 38 L97 41 L74 82Z" fill="${bc||e}" opacity=".9" ${ow}/><path d="M74 74 L93 42" stroke="#fff" stroke-width="1.4"/>`
-   :w==='spear'?`<path d="M78 94 L80 22" stroke="#a0603a" stroke-width="3.5"/><path d="M80 6 L88 22 L80 28 L72 22Z" fill="${bc||'#ffd870'}" ${ow}/><path d="M74 30 L86 30" stroke="#ff6a4a" stroke-width="3"/>`
-   :w==='slimeblade'?`<path d="M74 88 L78 28 Q82 18 86 28 L82 88Z" fill="${bc||sk}" opacity=".9" ${ow}/><circle cx="80" cy="40" r="2" fill="#fff"/>`:'';
-  const gl=o.glow?`<ellipse cx="81" cy="52" rx="14" ry="42" fill="${o.glow}" opacity=".22"/><ellipse cx="81" cy="52" rx="7" ry="36" fill="${o.glow}" opacity=".2"/>`:'';
-  const spk=o.spark?[[84,16],[94,42],[72,30],[90,68],[76,58]].map(([x,y],i)=>`<path class="spk" style="animation-delay:${i*.28}s" d="M${x} ${y-4} L${x+1.2} ${y-1.2} L${x+4} ${y} L${x+1.2} ${y+1.2} L${x} ${y+4} L${x-1.2} ${y+1.2} L${x-4} ${y} L${x-1.2} ${y-1.2}Z" fill="#fff"/>`).join(''):'';
-  const trim=o.trim?`<path d="M38 68 Q50 64 62 68 M50 66 L50 84" stroke="${o.trim}" stroke-width="2.2" fill="none"/><circle cx="50" cy="73" r="2.8" fill="${o.trim}" ${ow}/>`:'';
-  const wings=o.wings?`<path d="M38 66 L10 44 L16 58 L6 64 L22 68 L18 80 L36 74Z M62 66 L90 44 L84 58 L94 64 L78 68 L82 80 L64 74Z" fill="${sh(hr,-.1)}" ${ow}/><path d="M12 46 L34 68 M88 46 L66 68" stroke="${hl}" stroke-width="1.4"/>`:'';
-  const tail=o.tail?`<path d="M58 88 Q80 94 86 80 L92 78 L88 74" stroke="${sh(hr,-.1)}" stroke-width="6" fill="none" stroke-linecap="round"/>`:'';
-  // 身體（2.5 頭身）
-  const body=`<path d="M30 66 Q24 84 22 94 L36 91 L50 95 L64 91 L78 94 Q76 84 70 66Z" fill="${cp}" ${ow}/><path d="M34 70 Q30 84 30 92" stroke="${sh(cp,.3)}" stroke-width="2" fill="none" opacity=".7"/>`
-   +`<path d="M40 86 L40 92 Q40 95 45 95 L47 95 L47 86Z M53 86 L53 95 L55 95 Q60 95 60 92 L60 86Z" fill="${ad}" ${ow}/>`
-   +`<path d="M37 87 Q35 68 50 64 Q65 68 63 87Z" fill="${a}" ${ow}/><path d="M42 70 Q46 67 50 67" stroke="${al}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M38 80 L62 80" stroke="#7a4a2a" stroke-width="3.2"/><rect x="47" y="78" width="6" height="4.4" rx="1" fill="#ffd870" ${ow}/>`+trim
-   +`<ellipse cx="34" cy="74" rx="5" ry="6.5" fill="${a}" ${ow}/><ellipse cx="66" cy="74" rx="5" ry="6.5" fill="${a}" ${ow}/><circle cx="33" cy="80" r="3.4" fill="${sk}" ${ow}/><circle cx="67" cy="80" r="3.4" fill="${sk}" ${ow}/>`;
-  // 頭（大頭、柔和陰影）
-  const hd=o.head;let back='',face=`<circle cx="50" cy="38" r="26" fill="${sk}" ${ow}/><path d="M28 40 Q50 50 72 40 Q70 30 50 28 Q30 30 28 40Z" fill="${sh(sk,-.12)}" opacity=".35"/>`,ear='',top='',
-   fx=ceye(40,44,7.5,e)+ceye(60,44,7.5,e,1)+`<ellipse cx="32" cy="53" rx="4.5" ry="2.4" fill="#ff8aa8" opacity=".55"/><ellipse cx="68" cy="53" rx="4.5" ry="2.4" fill="#ff8aa8" opacity=".55"/><path d="M47 56 Q50 59 53 56" stroke="#2a1e2e" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
-  const hairBack=`<path d="M22 38 Q18 66 30 72 L34 44Z M78 38 Q82 66 70 72 L66 44Z" fill="${hr}" ${ow}/>`;
-  const bangs=`<path d="M23 40 Q22 10 50 10 Q78 10 77 40 Q72 28 66 32 Q62 22 54 30 Q48 20 42 30 Q36 24 30 34 Q26 32 23 40Z" fill="${hr}" ${ow}/><path d="M34 16 Q44 12 52 14" stroke="${hl}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`;
-  if(hd==='knight'){back=hairBack;top=bangs+`<path d="M24 26 Q28 6 50 6 Q72 6 76 26 Q64 16 50 16 Q36 16 24 26Z" fill="${al}" ${ow}/><path d="M50 6 Q46 -4 58 -4 Q52 0 54 8" fill="${cp}" ${ow}/><circle cx="50" cy="12" r="2.6" fill="#ffd870" ${ow}/>`}
-  else if(hd==='dwarf'){back='';top=bangs+`<path d="M24 28 Q26 8 50 8 Q74 8 76 28Z" fill="${al}" ${ow}/><path d="M26 22 Q12 18 12 6 Q20 14 30 16Z M74 22 Q88 18 88 6 Q80 14 70 16Z" fill="#fff6e0" ${ow}/>`;fx=ceye(40,40,7,e)+ceye(60,40,7,e,1)+`<path d="M30 48 Q30 66 40 70 L50 64 L60 70 Q70 66 70 48 Q60 56 50 54 Q40 56 30 48Z" fill="${hr}" ${ow}/><path d="M42 54 Q50 58 58 54" stroke="${hl}" stroke-width="2" fill="none"/><ellipse cx="50" cy="50" rx="4" ry="2.4" fill="#ff9a9a"/>`}
-  else if(hd==='elf'){back=hairBack;ear=`<path d="M27 40 L8 30 L26 50Z M73 40 L92 30 L74 50Z" fill="${sk}" ${ow}/><path d="M24 42 L14 35 M76 42 L86 35" stroke="#ff9aa8" stroke-width="2"/>`;top=bangs+`<path d="M60 12 Q70 4 76 14 Q68 12 64 18Z" fill="#7ee0a0" ${ow}/>`}
-  else if(hd==='orc'){back=hairBack;ear=`<path d="M27 40 L14 32 L26 48Z M73 40 L86 32 L74 48Z" fill="${sk}" ${ow}/>`;top=bangs;fx=fx.replace('<path d="M47 56 Q50 59 53 56"','<path d="M45 57 L46 53 L48 57Z M52 57 L54 53 L55 57Z" fill="#fff" stroke="#2a1e2e" stroke-width="1"/><path d="M47 57 Q50 59 53 57"')}
-  else if(hd==='skull'){back=hairBack;top=bangs+`<path d="M20 42 Q16 4 50 2 Q84 4 80 42 Q76 16 50 14 Q24 16 20 42Z" fill="${cp}" ${ow}/><circle cx="68" cy="22" r="5" fill="#f6f0e6" ${ow}/><circle cx="66.5" cy="21.5" r="1.2" fill="#2a1e2e"/><circle cx="69.5" cy="21.5" r="1.2" fill="#2a1e2e"/>`;fx=fx+`<path d="M60 56 L64 60 M62 55 L62 61" stroke="#9aa0c8" stroke-width="1.2"/>`}
-  else if(hd==='goblin'){ear=`<path d="M27 40 L2 28 L26 52Z M73 40 L98 28 L74 52Z" fill="${sk}" ${ow}/><path d="M22 40 L8 32 M78 40 L92 32" stroke="#ff9aa8" stroke-width="2.4"/>`;top=`<path d="M22 36 Q24 4 50 4 Q76 4 78 36 Q66 20 50 22 Q34 20 22 36Z" fill="${cp}" ${ow}/><circle cx="50" cy="4" r="4" fill="#fff6e0" ${ow}/>`;fx=fx.replace('<path d="M47 56 Q50 59 53 56"','<path d="M48 57 L49 60 L50 57.5Z" fill="#fff"/><path d="M46 56 Q50 60 54 56"')}
-  else if(hd==='slime'){face=`<path d="M22 46 Q20 12 50 10 Q80 12 78 46 Q78 64 50 64 Q22 64 22 46Z" fill="${sk}" opacity=".95" ${ow}/><path d="M30 22 Q38 14 48 16" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="68" cy="22" r="2.6" fill="#fff" opacity=".7"/>`;top=`<path d="M50 10 Q46 0 54 -2 Q52 4 56 6" fill="${sk}" ${ow}/>`}
-  else if(hd==='robot'){face=`<rect x="24" y="14" width="52" height="46" rx="16" fill="${al}" ${ow}/><rect x="30" y="24" width="40" height="28" rx="10" fill="#14203a"/>`;fx=`<path d="M36 38 Q40 32 44 38 M56 38 Q60 32 64 38" stroke="${e}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M45 45 Q50 49 55 45" stroke="${e}" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="46" rx="3" ry="1.6" fill="#ff8aa8" opacity=".6"/><ellipse cx="66" cy="46" rx="3" ry="1.6" fill="#ff8aa8" opacity=".6"/>`;top=`<path d="M50 14 L50 4" stroke="#2a1e2e" stroke-width="2.4"/><circle cx="50" cy="3" r="3.6" fill="${e}" ${ow}/><rect x="18" y="30" width="6" height="14" rx="2" fill="${a}" ${ow}/><rect x="76" y="30" width="6" height="14" rx="2" fill="${a}" ${ow}/>`}
-  else if(hd==='dragon'){back=hairBack;top=bangs+`<path d="M30 18 L22 0 L38 14Z M70 18 L78 0 L62 14Z" fill="#fff2d0" ${ow}/>`}
-  return`<ellipse cx="50" cy="96" rx="22" ry="3.4" fill="#000" opacity=".3"/>`+wings+tail+back+body+gl+wp+spk+ear+face+fx+top};
- const RHERO={
-  human:{head:'knight',armor:'#5b7fd6',cape:'#e05a6a',weapon:'greatsword',hair:'#f2c14e',eye:'#3a7ad8'},
-  dwarf:{head:'dwarf',armor:'#a07850',cape:'#4a7a4a',weapon:'axe',skin:'#ffd8c0',hair:'#d0703a',eye:'#7a4a20'},
-  elf:{head:'elf',armor:'#4caf6a',cape:'#2e8a5a',weapon:'bow',skin:'#fff0e6',hair:'#e8f0ff',eye:'#2aa070'},
-  orc:{head:'orc',armor:'#b0643a',cape:'#6a4a8a',weapon:'cleaver',skin:'#8fd06a',hair:'#3a3a5a',eye:'#e04a3a'},
-  undead:{head:'skull',armor:'#7a6ac8',cape:'#4a3a7a',weapon:'scythe',skin:'#e8eef8',hair:'#a8b0d8',eye:'#4ac0ff'},
-  goblin:{head:'goblin',armor:'#c8964a',cape:'#d07a3a',weapon:'daggers',skin:'#a8d870',eye:'#e0a020'},
-  slime:{head:'slime',armor:'#3aa88a',cape:'#2a8a9a',weapon:'slimeblade',skin:'#7ae8d8',eye:'#1a8a7a'},
-  mech:{head:'robot',armor:'#7a8aa8',cape:'#3a5a8a',weapon:'blade',eye:'#40e0ff'},
-  dragon:{head:'dragon',armor:'#e05a3a',cape:'#ffb03a',weapon:'spear',skin:'#ffe4d2',hair:'#ff6a4a',eye:'#e08010',wings:1,tail:1}};
+ // --- 種族光輝徽章（玩家圖示）：放射光芒＋盾形徽章＋種族紋章 ---
+ let EMB_ID=0;
+ const EMB={
+  human:{c:'#4a78d8',d:'#1e3a8a',m:'#ffd34d',sym:'sword'},
+  dwarf:{c:'#c87a3a',d:'#6a3a14',m:'#ffd8a0',sym:'hammer'},
+  elf:{c:'#3aa860',d:'#14502a',m:'#e8fff0',sym:'leaf'},
+  orc:{c:'#c03a2a',d:'#5a1410',m:'#f6ead0',sym:'axes'},
+  undead:{c:'#7a4ac8',d:'#2a1450',m:'#9af0ff',sym:'skull'},
+  goblin:{c:'#8aa83a',d:'#3a4a10',m:'#ffd34d',sym:'coin'},
+  slime:{c:'#2ab8b0',d:'#0e5050',m:'#d8fff8',sym:'drop'},
+  mech:{c:'#6a7a96',d:'#262e40',m:'#5ae8ff',sym:'gear'},
+  dragon:{c:'#d8402a',d:'#5a0e08',m:'#ffd34d',sym:'wing'}};
+ const SYM={
+  sword:m=>`<path d="M50 22 L55 30 L55 62 L45 62 L45 30Z" fill="${m}"/><path d="M50 24 L50 60" stroke="#fff" stroke-width="1.6" opacity=".8"/><rect x="36" y="61" width="28" height="6" rx="3" fill="${m}"/><rect x="47" y="67" width="6" height="11" rx="2" fill="#8a5a2a"/><circle cx="50" cy="80" r="4" fill="${m}"/>`,
+  hammer:m=>`<rect x="47" y="38" width="6" height="40" rx="2" fill="#8a5a2a"/><rect x="32" y="24" width="36" height="17" rx="4" fill="${m}"/><path d="M35 29 L65 29" stroke="#fff" stroke-width="1.6" opacity=".7"/><path d="M34 82 L66 82 L62 74 L38 74Z" fill="${m}" opacity=".85"/>`,
+  leaf:m=>`<path d="M50 20 Q74 40 50 82 Q26 40 50 20Z" fill="${m}"/><path d="M50 26 L50 78 M50 42 L40 34 M50 42 L60 34 M50 56 L38 48 M50 56 L62 48 M50 68 L42 62 M50 68 L58 62" stroke="#3a8a50" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  axes:m=>`<path d="M34 80 L64 26 M66 80 L36 26" stroke="#8a5a2a" stroke-width="4.5" stroke-linecap="round"/><path d="M60 24 Q76 22 72 40 Q64 38 58 32Z M40 24 Q24 22 28 40 Q36 38 42 32Z" fill="${m}"/><path d="M42 66 L44 78 L47 66Z M53 66 L56 78 L58 66Z" fill="#fff"/>`,
+  skull:m=>`<path d="M50 24 Q70 24 70 46 Q70 58 62 62 L62 72 L38 72 L38 62 Q30 58 30 46 Q30 24 50 24Z" fill="${m}"/><ellipse cx="42" cy="46" rx="6" ry="7" fill="#1a0a2a"/><ellipse cx="58" cy="46" rx="6" ry="7" fill="#1a0a2a"/><circle cx="42" cy="47" r="2.4" fill="#9af0ff"/><circle cx="58" cy="47" r="2.4" fill="#9af0ff"/><path d="M48 58 L50 54 L52 58Z" fill="#1a0a2a"/><path d="M42 66 L42 72 M47 66 L47 72 M53 66 L53 72 M58 66 L58 72" stroke="#1a0a2a" stroke-width="1.6"/>`,
+  coin:m=>`<circle cx="50" cy="52" r="19" fill="${m}"/><circle cx="50" cy="52" r="14" fill="none" stroke="#a87a10" stroke-width="2"/><text x="50" y="59" font-size="20" font-weight="900" text-anchor="middle" fill="#a87a10">$</text><path d="M30 80 L64 24 L68 26 L36 82Z" fill="#e8eef4"/><path d="M28 78 L38 84" stroke="#6a3a1a" stroke-width="4" stroke-linecap="round"/>`,
+  drop:m=>`<path d="M50 20 Q70 48 70 60 Q70 80 50 80 Q30 80 30 60 Q30 48 50 20Z" fill="${m}"/><path d="M40 58 Q40 48 46 42" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="44" cy="64" r="2.4" fill="#0e5050"/><circle cx="56" cy="64" r="2.4" fill="#0e5050"/><path d="M45 70 Q50 74 55 70" stroke="#0e5050" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  gear:m=>`<g fill="${m}">${[0,45,90,135,180,225,270,315].map(a=>`<rect x="46" y="24" width="8" height="10" rx="1.5" transform="rotate(${a} 50 52)"/>`).join('')}</g><circle cx="50" cy="52" r="20" fill="${m}"/><circle cx="50" cy="52" r="11" fill="#14203a"/><circle cx="50" cy="52" r="5" fill="#5ae8ff"/><circle cx="48" cy="50" r="1.6" fill="#fff"/>`,
+  wing:m=>`<path d="M50 70 Q36 60 22 34 Q34 40 38 36 Q40 46 46 48 Q44 36 50 24 Q56 36 54 48 Q60 46 62 36 Q66 40 78 34 Q64 60 50 70Z" fill="${m}"/><path d="M50 50 Q56 60 50 82 Q44 60 50 50Z" fill="#ff8a3a"/><path d="M50 60 Q53 66 50 78 Q47 66 50 60Z" fill="#fff6c0"/>`};
+ const hero=(o)=>{const k=o.race||'human',E=EMB[k]||EMB.human,id='em'+(++EMB_ID),c=o.setCol||E.c,d=E.d,m=E.m,glow=o.glow||E.m,rim=o.trim||'#ffd34d';
+  return`<defs><radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${glow}" stop-opacity=".75"/><stop offset=".55" stop-color="${glow}" stop-opacity=".25"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></radialGradient><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sh(c,.3)}"/><stop offset=".6" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>`
+   +`<circle cx="50" cy="50" r="50" fill="url(#${id}g)"/>`
+   +`<g class="ray">${Array.from({length:12},(_,i)=>`<path d="M50 50 L${50+48*Math.cos((i*30-4)*Math.PI/180)} ${50+48*Math.sin((i*30-4)*Math.PI/180)} L${50+48*Math.cos((i*30+4)*Math.PI/180)} ${50+48*Math.sin((i*30+4)*Math.PI/180)}Z" fill="${glow}" opacity="${i%2?.3:.55}"/>`).join('')}</g>`
+   +`<path d="M50 10 L84 20 L84 50 Q84 80 50 94 Q16 80 16 50 L16 20Z" fill="${d}" stroke="${rim}" stroke-width="3.4" stroke-linejoin="round"/>`
+   +`<path d="M50 15 L79 24 L79 50 Q79 76 50 88 Q21 76 21 50 L21 24Z" fill="url(#${id}s)"/>`
+   +`<path d="M50 15 L79 24 L79 36 Q50 30 21 36 L21 24Z" fill="#fff" opacity=".14"/>`
+   +SYM[E.sym](m)
+   +`<path d="M44 9 L50 2 L56 9 L50 15Z" fill="${rim}" stroke="${sh(rim,-.4)}" stroke-width="1"/><circle cx="50" cy="8.5" r="2" fill="#fff"/>`
+   +(o.spark?[[16,16],[86,22],[90,70],[12,74],[50,98]].map(([x,y],i)=>`<path class="spk" style="animation-delay:${i*.28}s" d="M${x} ${y-4} L${x+1.2} ${y-1.2} L${x+4} ${y} L${x+1.2} ${y+1.2} L${x} ${y+4} L${x-1.2} ${y+1.2} L${x-4} ${y} L${x-1.2} ${y-1.2}Z" fill="#fff"/>`).join(''):'')};
+ const RHERO=Object.fromEntries(Object.keys(EMB).map(k=>[k,{race:k}]));
  return{M,hero,RHERO,sh}})();
 // 怪物名稱 → [繪圖, 主色, 暗色, 眼睛色, 額外參數]
 const SPR={'藍史萊姆':['slime','#3a7ac8','#1a3a6a','#ff3a3a'],'綠史萊姆':['slime','#4aa04a','#1a4a1a','#ffde3a'],'跳跳菇':['shroom','#a8282a','#5a1010','#ffde3a'],'史萊姆王':['slime','#6a3ab0','#2a1050','#ff3a3a',{crown:1}],
@@ -531,7 +518,7 @@ if(PIMG['岩甲蟲']&&!PIMG['電光甲蟲'])PIMG['電光甲蟲']=PIMG['岩甲蟲
 const picOf=n=>{n=String(n||'');for(const k in PIMG)if(n.includes(k))return k;return null};
 function monSprite(n,cls){const k=picOf(n);return k?`<img class="gi pic${cls?' '+cls:''}" src="${PIMG[k]}" alt="" draggable="false">`:artSvg(sprOf(n),cls)}
 function artSvg(sp,cls){const f=ART.M[sp[0]]||ART.M.wraith;return`<svg class="gi${cls?' '+cls:''}" viewBox="-4 -8 108 108" aria-hidden="true">${f(sp[1],sp[2],sp[3],sp[4]||{})}</svg>`}
-function heroSvg(race,cls,plain){return`<svg class="gi hero${cls?' '+cls:''}" viewBox="-4 -6 108 106" aria-hidden="true">${ART.hero(plain?(ART.RHERO[race]||ART.RHERO.human):heroOpts(race))}</svg>`}
+function heroSvg(race,cls,plain){return`<svg class="gi hero${cls?' '+cls:''}" viewBox="-2 -2 104 104" aria-hidden="true">${ART.hero(plain?(ART.RHERO[race]||ART.RHERO.human):heroOpts(race))}</svg>`}
 // 每區的戰鬥背景色調
 const ZBG=['#2f5a2a','#4a3a22','#3a3a46','#6a2418','#24486a','#3e2a66','#3a4a1e','#2a1640','#5a4a1a','#561a44'];
 const zoneOf=s=>{const i=Math.floor((s-1)/10);return{z:ZONES[i%10],zi:i%10,cyc:Math.floor(i/10)}};
@@ -1888,10 +1875,10 @@ function castSkill(id,l){C.skGap=B.skillGap;if(spOn('wisefox')){const o=ACTIVE.f
 const skManual=id=>!!(S.skMan&&S.skMan[id]);
 // --- 裝備外觀 ---
 const ELBC={fire:'#d0603a',ice:'#8ac8e8',thunder:'#d8c850',poison:'#7ab040',dark:'#7a50b0'};
-function heroOpts(race){const o=Object.assign({},ART.RHERO[race]||ART.RHERO.human),w=S.equip&&S.equip.weapon,a=S.equip&&S.equip.armor;
- if(w){if(ELBC[w.el])o.bc=ELBC[w.el];if(w.r>=3)o.glow=RAR[w.r].c;if(w.r>=5)o.spark=1}
+function heroOpts(race){const o={race:ART.RHERO[race]?race:'human'},w=S.equip&&S.equip.weapon,a=S.equip&&S.equip.armor;
+ if(w){if(w.r>=3)o.glow=RAR[w.r].c;else if(ELBC[w.el])o.glow=ELBC[w.el];if(w.r>=5)o.spark=1}
  if(a&&a.r>=4)o.trim=RAR[a.r].c;
- if(P&&P.set4&&P.set4.size){const si=[...P.set4][0],c=SETS[si]&&SETS[si].c;if(c){o.armor=ART.sh(c,-.15);o.cape=ART.sh(c,-.45)}}
+ if(P&&P.set4&&P.set4.size){const si=[...P.set4][0],c=SETS[si]&&SETS[si].c;if(c)o.setCol=ART.sh(c,-.2)}
  return o}
 const heroKey=()=>{const w=S.equip&&S.equip.weapon,a=S.equip&&S.equip.armor;return[S.race,w?w.r+(w.el||''):'-',a?a.r:'-',P&&P.set4?[...P.set4].join(','):''].join('|')};
 // --- 區域場景（自繪剪影）與天氣 ---
