@@ -357,7 +357,7 @@ const B={
  xpReq:L=>Math.floor(15*Math.pow(1.2,L-1)+10*L),
  itemBase:l=>Math.pow(1.13,l-1), rarMult:[1,1.3,1.7,2.2,3,4], rarW:[62,26,9,2.5,.45,.05],
  defK:s=>5*B.monAtk(s), defCap:.8, blockCap:.5, dropChance:.06,
- rebirthAt:40, souls:m=>m<B.rebirthAt?0:Math.floor(10*Math.pow(1.12,m-B.rebirthAt)), soulMult:t=>1+.02*t,
+ rebirthAt:40, souls:m=>m<B.rebirthAt?0:Math.max(1,Math.floor(.5*Math.pow(1.12,m-B.rebirthAt))), soulMult:t=>1+.02*t,
  blockHp:d=>10*Math.pow(1.2,d-1), pickPow:l=>Math.pow(1.2,l), enh:.12, maxEnh:20, bagMax:40,
  offCap:24*3600, offEff:.6, trainCost:n=>10*Math.pow(1.2,n),
  petReq:l=>Math.floor(25*Math.pow(1.18,l-1)), petMax:30, petMaxEvo:50, fosXp:8,
@@ -570,6 +570,11 @@ const SKBR={
  bloodpact:{a:['🩸 血之盛宴','改為消耗 40% 生命，傷害 ×1.8'],b:['🫀 血契','造成傷害的 30% 回復生命']},
  chains:{a:['⛓️ 永縛','鎖住 5 秒'],b:['⚖️ 速審','只鎖 2 秒，但爆炸 ×2']},
  starfall:{a:['🌌 星河','星星上限再 +4'],b:['☄️ 隕石雨','不再聚星：每次固定落下 3 顆，冷卻 -50%']},
+ ravage:{a:['⚔️ 穩斬','不看缺血，改成固定 ×2.5'],b:['🩸 狂斬','每缺 1% 生命 +4%']},
+ tempest:{a:['🌪️ 千刃','刀數 ×2，每刀 60%'],b:['🗡️ 終結刀','最後一刀 ×5']},
+ plaguebomb:{a:['💥 全爆','不保留毒層，傷害 ×2.5'],b:['♻️ 循環','保留全部毒層']},
+ prism:{a:['🌈 三稜','射出 3 道，每兩道之間都會觸發反應'],b:['🎯 聚光','只射 1 道 ×3，必定觸發反應']},
+ goldrain:{a:['🤑 揮霍','撒出 5%，log 係數 0.5'],b:['🧾 精打細算','不花錢，傷害 ×0.6']},
 };
 const skBr=id=>skLv(id)>=40?((S.skBr||{})[id]||''):'';
 const skBrCost=()=>Math.floor(respecCost()/4);
@@ -667,6 +672,16 @@ const TALENTS=[
  T('odd',5,'m_odd','怪誕精通',INF,r=>`毒傷 +${2*r}%、燃燒 +${2*r}%、寵物傷害 +${2*r}%`,(P,r)=>{P.poisonP+=.02*r;P.burnP+=.02*r;P.petP+=.02*r}),
  T('gold',5,'m_gold','財富精通',INF,r=>`金幣 +${2*r}%、挖礦 +${2*r}%、經驗 +${r}%`,(P,r)=>{P.gold+=.02*r;P.mine+=.02*r;P.xp+=.01*r}),
  T('gold',4,'midas','👑 點石成金',1,()=>'擊殺金幣 ×2；擊殺 1% 機率掉出一袋金幣（≈ 60 秒收入）；分解裝備金幣 ×5',null,1),
+ T('str',3,'bloodrage','血性',3,r=>`生命低於 50% 時，所有傷害 +${15*r}%`,(P,r)=>P.lowP+=.15*r),
+ T('str',5,'m_iron','🛡️ 鋼鐵之軀',INF,r=>`受到傷害 -${Math.min(40,.3*r).toFixed(1)}%（上限 40%）、生命 +${r}%`,(P,r)=>{P.dr+=Math.min(.4,.003*r);P.hpP+=.01*r}),
+ T('agi',3,'flurry','連擊本能',3,r=>`每下普攻 ${5*r}% 機率追加一次 50% 傷害的快斬`,(P,r)=>P.flurry+=.05*r),
+ T('agi',5,'m_speed','💨 疾風精通',INF,r=>`攻速 +${Math.min(100,.5*r).toFixed(1)}%（上限 +100%）、閃避 +${Math.min(15,.1*r).toFixed(1)}%（上限 15%）`,(P,r)=>{P.spdP+=Math.min(1,.005*r);P.dodge+=Math.min(.15,.001*r)}),
+ T('arc',4,'overflow','法力溢出',3,r=>`技能暴擊時 ${10*r}% 機率立刻重置該技能冷卻`,(P,r)=>P.ovfl+=.1*r),
+ T('arc',5,'m_rx','⚗️ 反應精通',INF,r=>`元素反應傷害 +${3*r}%、反應冷卻 -${Math.min(50,.2*r).toFixed(1)}%（上限 50%）`,(P,r)=>{P.rxP+=.03*r;P.rxCdr+=Math.min(.5,.002*r)}),
+ T('odd',3,'toxic','毒素強化',3,r=>`毒傷 +${20*r}%；中毒的敵人受到其他傷害 +${3*r}%`,(P,r)=>{P.poisonP+=.2*r;P.toxic=(P.toxic||0)+.03*r}),
+ T('odd',5,'m_beast','🐾 馴獸精通',INF,r=>`寵物、貓、毒蜂等召喚物傷害 +${2*r}%`,(P,r)=>P.petP+=.02*r),
+ T('gold',3,'taxman','稅務官',3,r=>`擊敗首領時額外獲得 ${10*r} 秒收入的金幣`,(P,r)=>P.taxman+=10*r),
+ T('gold',5,'m_bounty','🎯 賞金精通',INF,r=>`對首領傷害 +${r}%、金幣 +${r}%`,(P,r)=>{P.bossP+=.01*r;P.gold+=.01*r}),
  T('str',4,'knell','🔔 喪鐘',1,()=>'每第 8 下普攻敲響喪鐘：造成敵人已損失生命 30% 的暗傷（首領 12%）',null,1),
  T('agi',2,'ambush','🗡️ 一擊脫離',1,()=>'對滿血敵人的第一下普攻傷害 ×8（首領 ×3，清小怪神器）；分身、迴旋鏢也吃得到',null,1),
  T('arc',4,'alchemy','⚗️ 元素大師',1,()=>'元素反應冷卻 1.5 → 0.5 秒、反應傷害 ×3；元素傷害 +30%；每下普攻額外附上一個隨機元素（自己就能觸發反應）',null,1),
@@ -734,7 +749,7 @@ const SETS=[
  {n:'混沌',i:'🌌',c:'#ff6fae',s2:{atkP:.15,hpP:.15},d2:'攻擊、生命 +15%',d4:'對首領的傷害 +30%'},
 ];
 const SLOTC={weapon:'#ff8a65',helm:'#64b5f6',armor:'#9575cd',ring:'#ffd54f',amulet:'#4dd0e1'};
-const AFX={atkP:['攻擊',.04,.09],hpP:['生命',.05,.11],defP:['防禦',.06,.14],crit:['暴擊率',.01,.035],critDmg:['暴擊傷害',.08,.2],spdP:['攻速',.02,.06],ls:['吸血',.005,.015],dodge:['閃避',.01,.03],block:['格擋率',.01,.03],elem:['元素傷害',.06,.15],gold:['金幣',.06,.16],xp:['經驗',.05,.12],skillDmg:['技能傷害',.08,.18],cdr:['技能冷卻縮減',.02,.05],poisonCh:['毒附加機率',.03,.07],drop:['掉寶',.05,.12]};
+const AFX={rxP:['元素反應傷害',.1,.25],rxCdr:['元素反應冷卻縮減',.04,.09],atkP:['攻擊',.04,.09],hpP:['生命',.05,.11],defP:['防禦',.06,.14],crit:['暴擊率',.01,.035],critDmg:['暴擊傷害',.08,.2],spdP:['攻速',.02,.06],ls:['吸血',.005,.015],dodge:['閃避',.01,.03],block:['格擋率',.01,.03],elem:['元素傷害',.06,.15],gold:['金幣',.06,.16],xp:['經驗',.05,.12],skillDmg:['技能傷害',.08,.18],cdr:['技能冷卻縮減',.02,.05],poisonCh:['毒附加機率',.03,.07],drop:['掉寶',.05,.12]};
 const SLOTS=['weapon','helm','armor','ring','amulet'];
 const SLOTN={weapon:'武器',helm:'頭盔',armor:'胸甲',ring:'戒指',amulet:'護符'};
 const SLOTI={weapon:'🗡️',helm:'⛑️',armor:'🥋',ring:'💍',amulet:'📿'};
@@ -758,6 +773,16 @@ const SKILLS={
  bloodpact:{n:'🩸 血祭',u:55,cd:10,max:40,d:l=>`消耗目前生命 20%（不會致死），造成 ${300+50*l}% 攻擊＋消耗生命 ×${(2+.2*l).toFixed(1)} 的暗傷`,evo:['血盾：消耗的生命一半變成護盾（8 秒）','血債：這一下擊殺敵人時，冷卻立刻重置','覺醒：傷害 ×1.5、冷卻 -20%']},
  chains:{n:'🔗 處刑鎖鏈',u:60,cd:16,max:40,d:l=>`鎖住敵人 3 秒（無法行動、可打斷大招，首領減半），期間你造成的所有傷害在結束時再爆炸 ${30+2*l}%`,evo:['拷問：被鎖住的敵人受到傷害 +25%','處刑：爆炸後敵人生命低於 20% 直接斬殺（首領 8%）','覺醒：爆炸傷害 ×1.5、冷卻 -20%']},
  starfall:{n:'🌠 星辰墜落',u:65,cd:6,max:40,d:l=>`每施放一次其他主動技能就聚集 1 顆星（上限 5）；施放時落下所有星星，每顆 ${200+30*l}% 攻擊。自動模式會等星星聚滿才放`,evo:['星群：星星上限 8 顆','流星雨：每顆星讓其他技能冷卻 -0.5 秒','覺醒：傷害 ×1.5、冷卻 -20%']},
+ ravage:{n:'🪓 血怒斬',u:70,cd:8,max:40,d:l=>`${500+80*l}% 攻擊物理傷害；你每缺 1% 生命，傷害再 +2%`,evo:['飲血：回復造成傷害的 15%（最多 20% 最大生命）','斷頭：命中後敵人生命低於 15% 直接斬殺（首領 5%）','覺醒：傷害 ×1.5、冷卻 -20%']},
+ tempest:{n:'🌀 疾風連斬',u:75,cd:9,max:40,d:l=>`瞬間揮出 ${'3＋等級÷10'} 刀（目前 ${3+Math.floor(l/10)} 刀），每刀 ${80+3*l}% 攻擊，用武器元素`,evo:['切割：每刀 15% 機率暈眩 0.2 秒','疾速：每刀暴擊讓其他技能冷卻 -0.3 秒','覺醒：傷害 ×1.5、冷卻 -20%']},
+ plaguebomb:{n:'💣 瘟疫炸彈',u:80,cd:12,max:40,d:l=>`引爆敵人身上所有毒層：每層造成 ${30+3*l}% 攻擊毒傷，引爆後保留一半毒層`,evo:['餘毒：引爆後再附加 5 層毒','傳染：引爆的毒層 50% 傳給下一隻敵人','覺醒：傷害 ×1.5、冷卻 -20%']},
+ prism:{n:'🔷 稜鏡射線',u:85,cd:10,max:40,d:l=>`射出兩道不同的隨機元素光束，各 ${250+40*l}% 攻擊；第二道必定觸發元素反應（無視反應冷卻）`,evo:['折射：反應傷害 +50%','光譜：冷卻 -2 秒','覺醒：傷害 ×1.5、冷卻 -20%']},
+ goldrain:{n:'💸 黃金暴雨',u:90,cd:15,max:40,d:l=>`撒出 2% 持有金幣，造成 ${400+60*l}% 攻擊 ×（1＋0.3×log10(撒出的金幣)）物理傷害`,evo:['回本：20% 機率不花錢','招財：之後 10 秒擊殺金幣 ×3','覺醒：傷害 ×1.5、冷卻 -20%']},
+ elemaff:{n:'🔮 元素親和',u:60,p:1,max:INF,d:l=>`被動：元素傷害 +${passAmt(l,2)}%、元素反應傷害 +${passAmt(l,2)}%（50 級後成長減半）`},
+ beastlord:{n:'🐾 獸王之心',u:65,p:1,max:INF,d:l=>`被動：寵物、貓、毒蜂等召喚物傷害 +${passAmt(l,3)}%（50 級後成長減半）`},
+ toxicol:{n:'🧪 毒理學',u:70,p:1,max:INF,d:l=>`被動：毒傷與燃燒傷害 +${passAmt(l,3)}%（50 級後成長減半）`},
+ ironwill:{n:'🛡️ 鋼鐵意志',u:80,p:1,max:INF,d:l=>`被動：受到傷害 -${Math.min(40,passAmt(l,.5))}%（上限 40%）、生命 +${passAmt(l,2)}%`},
+ critart:{n:'💥 暴擊藝術',u:90,p:1,max:INF,d:l=>`被動：暴擊傷害 +${passAmt(l,4)}%（50 級後成長減半）`},
  drill:{n:'💪 戰鬥訓練',u:1,p:1,max:INF,d:l=>`被動：攻擊 +${passAmt(l,3)}%（50 級後每級 +1.5%）`},
  vigor:{n:'❤️ 體魄鍛鍊',u:1,p:1,max:INF,d:l=>`被動：生命 +${passAmt(l,4)}%（50 級後每級 +2%）`},
  mastery:{n:'🎯 精準',u:10,p:1,max:40,d:l=>`被動：暴擊率 +${l}%、暴傷 +${3*l}%`},
@@ -773,6 +798,12 @@ const TRAIN={
  def:{n:'🛡️ 格擋訓練',d:'防禦 +3，且 +8%',c:n=>15*Math.pow(1.16,n)},
  spd:{n:'💨 速度訓練',d:'攻速 +2%',c:n=>60*Math.pow(1.28,n),max:50},
  crit:{n:'🎯 弱點訓練',d:'暴擊率 +0.5%',c:n=>120*Math.pow(1.32,n),max:40},
+ cdmg:{n:'💥 致命訓練',d:'暴擊傷害 +3%',c:n=>200*Math.pow(1.3,n),max:60},
+ skill:{n:'✨ 冥想訓練',d:'技能傷害 +4%',c:n=>B.trainCost(n)*1.5},
+ elem:{n:'🔮 元素訓練',d:'元素傷害 +3%、元素反應傷害 +3%',c:n=>B.trainCost(n)*1.5},
+ gold:{n:'💰 經商訓練',d:'金幣 +4%',c:n=>B.trainCost(n)*2},
+ xp:{n:'📚 讀書訓練',d:'經驗 +4%',c:n=>B.trainCost(n)*2},
+ drop:{n:'🍀 尋寶訓練',d:'掉寶率 +2%',c:n=>300*Math.pow(1.3,n),max:50},
 };
 const SOUL={
  tp:{n:'天賦精通',d:'+2 天賦點',c:n=>Math.ceil(10*Math.pow(2,n))},
@@ -987,7 +1018,7 @@ const rewStr=r=>Object.entries(r).map(([k,v])=>k==='tp'?`天賦點 +${v}`:`${REW
 
 // ================= 狀態 =================
 const newState=()=>({v:4,syncBase:0,activeSec:0,relics:{},skOrder:[],skOff:{},skMan:{},skEq:null,failRun:0,autoHold:0,holdLv:0,weekly:null,marks:0,markUp:{},race:null,level:1,xp:0,gold:0,ore:{cu:0,fe:0,mi:0,st:0,gem:0,fos:0,ess:0},soul:0,soulTotal:0,rebirths:0,
- stage:1,maxStage:1,bestStage:1,kills:0,auto:true,hp:100,train:{atk:0,hp:0,def:0,spd:0,crit:0},skills:{},tal:{},
+ stage:1,maxStage:1,bestStage:1,kills:0,auto:true,hp:100,train:{atk:0,hp:0,def:0,spd:0,crit:0,cdmg:0,skill:0,elem:0,gold:0,xp:0,drop:0},skills:{},tal:{},
  equip:{weapon:null,helm:null,armor:null,ring:null,amulet:null},bag:[],
  mine:{depth:1,maxDepth:1,prog:0,blocks:0,pick:0,miners:0,cart:0,zone:'copper',mode:'dig',exp:[]},
  soulUp:{},slimeKills:0,autoSalv:[true,false,false,false],autoTrain:false,
@@ -1001,7 +1032,7 @@ function normalize(o){const d=newState(),s=Object.assign(newState(),o||{});for(c
  s.cor=Object.assign(d.cor,(o&&o.cor&&typeof o.cor==='object')?o.cor:{});if(!s.cor.up||typeof s.cor.up!=='object')s.cor.up={};if(!Array.isArray(s.cor.ms))s.cor.ms=[];
  if(!s.runes||!Array.isArray(s.runes.inv)||!Array.isArray(s.runes.grid)||s.runes.grid.length!==9)s.runes=d.runes;s.runes.inv=s.runes.inv.filter(x=>x&&RUNE[x.t]);s.runes.grid=s.runes.grid.map(x=>x&&RUNE[x.t]?x:null);
  if(!s.soc||typeof s.soc!=='object')s.soc=d.soc;if(!Array.isArray(s.friends))s.friends=[];if(!Array.isArray(s.fus))s.fus=[];s.fus=s.fus.filter(f=>f&&PETS[f.a]&&PETS[f.b]);for(const k of ['bes','trial'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};if(!Array.isArray(s.besClaim))s.besClaim=[];
- if(!Array.isArray(s.padv))s.padv=[];if(!Array.isArray(s.rcur))s.rcur=[];s.rcur=s.rcur.filter(k=>RCUR[k]);s.padv=s.padv.filter(x=>x&&s.pets&&s.pets[x.pet]&&x.end>0);if(s.sign&&typeof s.sign!=='object')s.sign=null;unlMigrate(s);for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC','unl','tut','skBr'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
+ if(!Array.isArray(s.padv))s.padv=[];if(!Array.isArray(s.rcur))s.rcur=[];if(!Array.isArray(s.wkbMed))s.wkbMed=[];s.rcur=s.rcur.filter(k=>RCUR[k]);s.padv=s.padv.filter(x=>x&&s.pets&&s.pets[x.pet]&&x.end>0);if(s.sign&&typeof s.sign!=='object')s.sign=null;unlMigrate(s);for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC','unl','tut','skBr'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
  for(const k of ['races','bag','petEq','eggs','incub','skOrder'])if(!Array.isArray(s[k]))s[k]=[];if(!Array.isArray(s.mine.exp))s.mine.exp=[];if(!Array.isArray(s.autoSalv))s.autoSalv=d.autoSalv;
  if(!s.mine.maxDepth||s.mine.maxDepth<s.mine.depth)s.mine.maxDepth=s.mine.depth;if(!MZ[s.mine.zone])s.mine.zone='copper';
  if(s.race&&!RACES[s.race])s.race='human';const fix=it=>{if(it&&it.sk&&it.sk.id==='absorb')it.sk.id='chains';if(it&&it.sk&&(!SKILLS[it.sk.id]||SKILLS[it.sk.id].p||!(it.sk.lv>0)))it.sk=null;if(it&&it.u&&!UNIQ[it.u])it.u=null;if(it&&(it.set==null||!SETS[it.set]))it.set=null;return it};s.bag=s.bag.filter(Boolean).map(fix);for(const k of SLOTS)fix(s.equip[k]);
@@ -1177,7 +1208,7 @@ const labCost=(zi,r)=>Math.ceil(B.labCost[r]*(1+.3*zi));
 function addStat(P,k,v){if(k.startsWith('el_'))P.elX[k.slice(3)]+=v;else P[k]=(P[k]||0)+v}
 function calcStats(eq){
  eq=eq||S.equip;
- const P={atk:0,hp:0,def:0,aps:1,atkP:0,hpP:0,defP:0,spdP:0,crit:.05,critDmg:1.5,ls:0,dodge:0,block:0,blockRed:.5,regen:.005,elem:0,elX:{phys:0,fire:0,ice:0,thunder:0,poison:0,dark:0},gold:0,xp:0,mine:0,minerP:0,drop:0,rarity:0,skillDmg:0,cdr:0,heal:0,gearP:0,dbl:0,poisonCh:0,poisonCap:20,poisonP:0,burnP:0,burnCh:0,chillP:0,reson:0,chaosLo:0,chaosHi:0,petP:0,petXp:0,curse:0,interest:0,rxP:0,rageP:0,fatal:0,arcSh:0,spread:0,lucky:0,reaper:0,ks:new Set(),jk:new Set(),uniq:new Set(),wEl:'phys',angel:0,carry:0,set4:new Set(),setN:{},gsk:{}};
+ const P={atk:0,hp:0,def:0,aps:1,atkP:0,hpP:0,defP:0,spdP:0,crit:.05,critDmg:1.5,ls:0,dodge:0,block:0,blockRed:.5,regen:.005,elem:0,elX:{phys:0,fire:0,ice:0,thunder:0,poison:0,dark:0},gold:0,xp:0,mine:0,minerP:0,drop:0,rarity:0,skillDmg:0,cdr:0,heal:0,gearP:0,dbl:0,poisonCh:0,poisonCap:20,poisonP:0,burnP:0,burnCh:0,chillP:0,reson:0,chaosLo:0,chaosHi:0,petP:0,petXp:0,curse:0,interest:0,rxP:0,rxCdr:0,lowP:0,bossP:0,flurry:0,ovfl:0,taxman:0,dr:0,wEl2:null,rageP:0,fatal:0,arcSh:0,spread:0,lucky:0,reaper:0,ks:new Set(),jk:new Set(),uniq:new Set(),wEl:'phys',angel:0,carry:0,set4:new Set(),setN:{},gsk:{}};
  const race=RACES[S.race]||RACES.human; for(const k in race.m)P[k]+=race.m[k];
  for(const a of ACH)if(S.ach[a.id])for(const k in a.r)if(k!=='tp')P[k]+=a.r[k];
  const mz=MZ[S.mine.zone];for(const k in mz.b)P[k]+=mz.b[k];
@@ -1192,17 +1223,19 @@ function calcStats(eq){
  P.bonds=petBonds(S.petEq.filter(id=>S.pets[id]));if(spOn('swarm')){P.poisonCap+=20;P.poisonP+=.5}if(spOn('shell'))P.dr=(P.dr||0)+.15;if(spOn('inkbite')){P.dodge+=.1;P.atkP+=.2}if(spOn('abyss'))P.critDmg+=.8;for(const b of P.bonds)for(const k in b.st)addStat(P,k,b.st[k]);
  for(const t of TALENTS){const r=S.tal[t.id]||0;if(!r)continue;if(t.ks)P.ks.add(t.id);else t.f(P,r)}
  for(const k of C.jokerKs){if(!P.ks.has(k)){P.ks.add(k);P.jk.add(k)}}
+ if(C.md&&C.md.type==='wkb'&&C.md.ks)P.ks.add(C.md.ks);
+ if(Array.isArray(S.wkbMed)&&S.wkbMed.length){P.atkP+=.02*S.wkbMed.length;P.hpP+=.02*S.wkbMed.length}
  for(const s of SLOTS){const it=eq[s];if(it&&it.u&&!(S.race==='slime'&&s==='helm'))P.uniq.add(it.u)}
  const ctx={forge:P.ks.has('forge'),anvil:P.uniq.has('anvil'),gearP:P.gearP};
  let fa=0,fh=0,fd=0;
- for(const s of SLOTS){const it=eq[s];if(!it||(S.race==='slime'&&s==='helm'))continue;const o=itemStats(it,ctx);fa+=o.atk;fh+=o.hp;fd+=o.def;P.crit+=o.crit;for(const[k,v]of it.afx)P[k]+=v;if(s==='weapon')P.wEl=it.el}
+ for(const s of SLOTS){const it=eq[s];if(!it||(S.race==='slime'&&s==='helm'))continue;const o=itemStats(it,ctx);fa+=o.atk;fh+=o.hp;fd+=o.def;P.crit+=o.crit;for(const[k,v]of it.afx)P[k]+=v;if(s==='weapon'){P.wEl=it.el;P.wEl2=it.el2&&it.el!=='phys'?it.el2:null}}
  // 裝備自帶的主動技能（不佔技能欄；同一技能取較高等級）
  for(const s of SLOTS){const it=eq[s];if(!it||!it.sk||!SKILLS[it.sk.id]||(S.race==='slime'&&s==='helm'))continue;P.gsk[it.sk.id]=Math.max(P.gsk[it.sk.id]||0,it.sk.lv)}
  // 套裝件數（史萊姆的頭盔不算）
  for(const s of SLOTS){const it=eq[s];if(!it||it.set==null||!SETS[it.set]||(S.race==='slime'&&s==='helm'))continue;P.setN[it.set]=(P.setN[it.set]||0)+1}
  for(const k in P.setN){const st=SETS[k];if(P.setN[k]>=2)for(const x in st.s2)addStat(P,x,st.s2[x]);if(P.setN[k]>=4)P.set4.add(+k)}
  if(P.set4.has(0)){P.regen+=.01;P.heal+=.3} if(P.set4.has(1))P.carry+=.5; if(P.set4.has(8))P.cdr+=.15;
- const sk=S.skills;P.atkP+=passAmt(sk.drill||0,3)/100;P.hpP+=passAmt(sk.vigor||0,4)/100;P.crit+=.01*(sk.mastery||0);P.critDmg+=.03*(sk.mastery||0);P.block+=.01*(sk.guard||0);P.reaper=passAmt(sk.reaper||0,2)/100;
+ const sk=S.skills;P.atkP+=passAmt(sk.drill||0,3)/100;P.hpP+=passAmt(sk.vigor||0,4)/100;P.crit+=.01*(sk.mastery||0);P.critDmg+=.03*(sk.mastery||0);P.block+=.01*(sk.guard||0);P.elem+=passAmt(sk.elemaff||0,2)/100;P.rxP+=passAmt(sk.elemaff||0,2)/100;P.petP+=passAmt(sk.beastlord||0,3)/100;P.poisonP+=passAmt(sk.toxicol||0,3)/100;P.burnP+=passAmt(sk.toxicol||0,3)/100;P.dr+=Math.min(40,passAmt(sk.ironwill||0,.5))/100;P.hpP+=passAmt(sk.ironwill||0,2)/100;P.critDmg+=passAmt(sk.critart||0,4)/100;P.reaper=passAmt(sk.reaper||0,2)/100;
  const U=P.uniq;
  if(U.has('clover'))P.crit+=.25; if(U.has('bloodaxe'))P.ls+=.05; if(U.has('vampcloak')){P.ls+=.08;P.elX.dark+=.3}
  if(U.has('hourglass'))P.cdr+=.25; if(U.has('plagueheart')){P.poisonCap+=15;P.poisonP+=.5} if(U.has('dwarfpick'))P.mine+=.5;
@@ -1221,7 +1254,7 @@ function calcStats(eq){
  if(P.ks.has('deathwish')&&S.hp<P.hp*.3)P.spdP+=.3;
  P.slowDmg=1;if(P.ks.has('slowpain')){P.slowDmg=2*(1+1.5*Math.max(0,P.spdP+.02*S.train.spd));P.spdP=0}
  P.spd=clamp((1+P.spdP+(P.ks.has('slowpain')?0:.02*S.train.spd))*(P.ks.has('charge')?.3:1)/(P.ks.has('slowpain')?1.7:1),.1,10);P.aps=P.spd/B.atkInterval;P.swing=P.atk*B.atkInterval;
- P.crit+=.005*S.train.crit; if(P.ks.has('charge'))P.crit+=.5; if(!P.ks.has('luck'))P.crit=Math.min(P.crit,1);
+ P.crit+=.005*S.train.crit;{const t=S.train;P.critDmg+=.03*(t.cdmg||0);P.skillDmg+=.04*(t.skill||0);P.elem+=.03*(t.elem||0);P.rxP+=.03*(t.elem||0);P.gold+=.04*(t.gold||0);P.xp+=.04*(t.xp||0);P.drop+=.02*(t.drop||0)} if(P.ks.has('charge'))P.crit+=.5; if(!P.ks.has('luck'))P.crit=Math.min(P.crit,1);
  if(C&&C.md&&C.md.curse&&C.md.curse.includes('glass'))P.hp*=.3;
  P.dodge=Math.min(P.dodge,.6);P.carry=Math.min(1,P.carry);P.cdr=Math.min(P.cdr,.7);P.block=Math.min(P.block,B.blockCap);
  if(S.race==='mech'){P.skillDmg+=P.ls*5;P.ls=0}
@@ -1287,6 +1320,9 @@ function hit(d,el,src,cr,wt){
  if(has('coin')&&S.gold>=1)d*=1+.35*Math.log10(S.gold+1)*(hu('miserwallet')?1.5:1);
  if(has('moneyforce')&&S.gold>0)d*=1+Math.min(6,.08*S.gold/Math.max(1,S.rate.g*10));
  if(P.reaper&&e.hp<e.maxHp*.3)d*=1+P.reaper;
+ if(P.lowP&&S.hp<P.hp*.5)d*=1+P.lowP;
+ if(P.bossP&&e.boss)d*=1+P.bossP;
+ if(P.toxic&&e.poison>0&&src!=='dot')d*=1+P.toxic;
  if(has('execute')&&e.hp<e.maxHp*.5)d*=1.8;
  if(P.set4.size){if(P.set4.has(4)&&(e.chill>0||e.frozen>0))d*=1.3;if(P.set4.has(6)&&e.poison>0)d*=1.25;if(P.set4.has(9)&&e.boss)d*=1.3}
  if(P.chaosLo||P.chaosHi)d*=rnd(1-P.chaosLo,1+P.chaosHi);
@@ -1305,6 +1341,7 @@ function hit(d,el,src,cr,wt){
  if(e.wk){if(C.wb)C.wb.dmg+=d;if(C.md&&(C.md.type==='raid'||C.md.type==='gboss')){C.md.dmg+=d;if(e.hp<=0){const gb=C.md.type==='gboss',st=gb?gbStage(gbTotal(guildOf())+C.md.dmg):raidStage(raidTotal()+C.md.dmg),nm=gb?'🏰 公會首領':'🌋 世界首領';if(st.k+1!==e.rk){feed(`${nm} 擊破到第 ${st.k} 階！`);cl('fx',`${nm}被打到第 ${st.k+1} 階！`)}e.rk=st.k+1;e.maxHp=st.need;e.hp=Math.max(1,st.need-st.into);e.n=`${nm}・第 ${st.k+1} 階`;return d}}if(e.hp<=0)e.hp=e.maxHp-((-e.hp)%e.maxHp)}
  if(src!=='dot'&&src!=='spill'&&(P.ls>0||has('twoface')&&!C.tfDemon))heal(d*(P.ls+(has('twoface')&&!C.tfDemon?.15:0))*(el==='dark'?1.5:1)*(has('deathwish')&&S.hp<P.hp*.3?2:1),'ls');
  if(has('execute')&&e.hp>0&&!e.wk){const th=(e.boss?.1:.25)+(hu('scythe')?.1:0);if(e.hp/e.maxHp<th){e.hp=0;heal(P.hp*.05,'set');feed('💀 處決！');cl('fx',`💀 處決！${esc(e.n)} 被直接斬殺`)}}
+ if(src==='skill'&&cr)C.lastSkCrit=1;
  if(e.hp<=0){C.over=Math.max(0,-e.hp);killEnemy()}
  else if(src!=='dot'&&src!=='spill'&&src!=='react'&&el!=='phys')react(e,el);
  return d;
@@ -1312,7 +1349,7 @@ function hit(d,el,src,cr,wt){
 function react(e,el){if(!e||C.e!==e||e.hp<=0||!RXEL.includes(el))return;if(!e.elT)e.elT={};const now=C.clk||0;let other=null;
  if((e.rxCd||0)<=now)for(const k of RXEL)if(k!==el&&(e.elT[k]||0)>now){other=k;break}
  e.elT[el]=now+4;if(!other)return;const key=[el,other].sort().join('+'),rx=RXN[key];if(!rx)return;
- const al=has('alchemy');e.rxCd=now+(al?.5:1.5);delete e.elT[el];delete e.elT[other];const m=(al?3:1)*(1+P.rxP),A=P.atk*buffAtk()*(1+P.elem)*m,c=crit();let v=0;
+ const al=has('alchemy');e.rxCd=now+(al?.5:1.5)*(1-Math.min(.6,P.rxCdr||0));delete e.elT[el];delete e.elT[other];const m=(al?3:1)*(1+P.rxP),A=P.atk*buffAtk()*(1+P.elem)*m,c=crit();let v=0;
  if(key==='fire+ice')v=hit(A*6*c.m,'fire','react',c.n);
  else if(key==='fire+thunder'){v=hit(A*4.5*c.m,'thunder','react',c.n);if(C.e===e)e.stun=Math.max(e.stun,.5*(e.boss?.5:1))}
  else if(key==='fire+poison'){if(e.poison>0)v=hit(poisonDps(e)*6*m,'poison','react')}
@@ -1363,8 +1400,9 @@ function basicAttack(depth){
  if(has('roulette')){if(R()<1/6){d*=20;if(!C.off){feed('🔫 砰！×20');S.st.bang=(S.st.bang||0)+1}}else d*=.6}
  const fz=P.fatal>0&&C.swing%3===0,c=crit(fz?1:0);d*=c.m;if(fz&&c.n)d*=1+P.fatal;if(c.n&&S.skills.rhythm){const r=.05*S.skills.rhythm*W;for(const k of ACTIVE)if(C.cd[k]>0)C.cd[k]=Math.max(0,C.cd[k]-r)}if(c.n>S.st.sc)S.st.sc=c.n;if(c.n>=2){feed(`🍀 超暴擊 ×${c.n}！${fmt(d)}`);cl('fx',`🍀 ${c.n} 重超暴擊！`)}
  if(c.n&&has('mirror'))C.mirrorB=Math.min(.6,C.mirrorB+.01*W);
+ if(P.flurry&&depth<4&&R()<P.flurry){const c2=crit();hit(P.swing*buffAtk()*.5*c2.m,P.wEl,'atk',c2.n)}
  if(c.n&&has('bees')){if(!C.bees)C.bees=[];if(C.bees.length<20)C.bees.push(10)}
- const el=hu('chameleon')&&C.chEl?C.chEl:P.wEl;
+ const el=hu('chameleon')&&C.chEl?C.chEl:(P.wEl2&&C.swing%2?P.wEl2:P.wEl);
  if(has('plague')){d*=.5;if(C.e&&!C.e.pFirst){C.e.pFirst=1;addPoison(Math.round(P.poisonCap*.3))}addPoison(3*W)}
  hit(d,el,'atk',c.n);onHit(d,el,'atk');if(!depth){const t=Date.now();if(t-C.fxSlT>140||c.n){C.fxSlT=t;fxQ('slash',[el,c.n])}}
  if(P.set4.has(5)&&C.e&&R()<.25)hit(d*.6,'thunder','chain',c.n,W);// 風暴套 4 件：落雷
@@ -1406,6 +1444,13 @@ function doSkill(id,l){
   const past=C.rw.reduce((a,x)=>a+x.d,0)+C.rwAcc;let v=0;if(past>0&&C.e===e&&e)v=hit(past*(.5+.05*l)*(e3?1.5:1)*(br==='b'?2:1),'dark','skill');
   if(l>=10)for(const k of ACTIVE)if(k!=='rewind'&&C.cd[k]>0)C.cd[k]*=.7;if(l>=20)C.invul=br==='a'?6:3;
   cl('me',`${nm}：${msg||'生命沒有比較少'}，重播傷害 <b>-${fmt(v)}</b>${l>=20?`，${C.invul.toFixed(0)} 秒無敵`:''}`);return}
+ else if(id==='ravage'){if(!e)return;const miss=1-S.hp/P.hp;const mm=br==='a'?2.5:1+miss*(br==='b'?4:2);d=hit(A*(5+.8*l)*sm*c.m*mm,'phys','skill',c.n);if(e1)heal(Math.min(d*.15,P.hp*.2),'skill');if(e2&&C.e===e&&!e.wk&&e.hp>0&&e.hp<e.maxHp*(e.boss?.05:.15)){e.hp=0;C.over=0;killEnemy();extra='　🪓 斷頭！'}}
+ else if(id==='tempest'){if(!e)return;let n=3+Math.floor(l/10);const per=br==='a'?.6:1;if(br==='a')n*=2;const wel=P.wEl;for(let i=0;i<n&&C.e===e;i++){const c2=crit();let m=A*(.8+.03*l)*sm*per*c2.m;if(br==='b'&&i===n-1)m*=5;d+=hit(m,(P.wEl2&&i%2)?P.wEl2:wel,'skill',c2.n);if(e1&&C.e===e&&R()<.15)e.stun=Math.max(e.stun,.2);if(e2&&c2.n)for(const k of ACTIVE)if(k!=='tempest'&&C.cd[k]>0)C.cd[k]=Math.max(0,C.cd[k]-.3)}
+  cl('me',`${nm}：${n} 刀斬向 ${en} <b>-${fmt(d)}</b>`);return}
+ else if(id==='plaguebomb'){if(!e)return;const pz=Math.floor(e.poison||0);if(pz<=0){addPoison(5);cl('me',`${nm}：敵人沒中毒，改成附加 5 層毒`);return}d=hit(A*(.3+.03*l)*pz*sm*(br==='a'?2.5:1)*(1+P.poisonP),'poison','skill');if(C.e===e){e.poison=br==='a'?0:br==='b'?pz:Math.floor(pz/2);if(e1)addPoison(5)}else if(e2)C.pcarry=Math.max(C.pcarry||0,Math.floor(pz*.5));extra=`（引爆 ${pz} 層）`}
+ else if(id==='prism'){if(!e)return;const pool=RXEL.slice();const n=br==='a'?3:br==='b'?1:2;let prev=null;for(let i=0;i<n&&C.e===e;i++){let el=pickA(pool.filter(x=>x!==prev));if(br==='b'){const has1=RXEL.find(k=>(e.elT&&e.elT[k]||0)>(C.clk||0));el=pickA(pool.filter(x=>x!==has1));if(!has1){if(!e.elT)e.elT={};e.elT[pickA(pool.filter(x=>x!==el))]=(C.clk||0)+4}}if(i>0||br==='b')e.rxCd=0;const rb=e1?1.5:1;const c2=crit();const sv=P.rxP;P.rxP=(sv+1)*rb-1;d+=hit(A*(2.5+.4*l)*sm*(br==='b'?3:1)*c2.m,el,'skill',c2.n);P.rxP=sv;prev=el}
+  cl('me',`${nm}：${n} 道光束射向 ${en} <b>-${fmt(d)}</b>`);return}
+ else if(id==='goldrain'){if(!e)return;const free=br==='b'||(e1&&R()<.2);const sp=free?S.gold*.02:S.gold*(br==='a'?.05:.02);if(!free)S.gold=Math.max(0,S.gold-sp);const k=br==='a'?.5:.3;d=hit(A*(4+.6*l)*(1+k*Math.log10(sp+1))*sm*c.m*(br==='b'?.6:1),'phys','skill',c.n);if(e2)C.grT=10;extra=`（撒出 💰${fmt(sp)}${free?'・免費':''}）`}
  else if(id==='storm'){const els=['fire','ice','thunder','poison','dark'],m=A*(.6+.12*l)*sm*(br==='a'?1.5:1);
   for(const el of els){if(!e||C.e!==e)break;const c2=crit();d+=hit(m*c2.m,el,'skill',c2.n);
    if(e1&&C.e===e){if(el==='fire')addBurn(m*B.burnK);else if(el==='ice')e.chill=Math.max(e.chill,3);else if(el==='thunder')e.stun=Math.max(e.stun,.3);else if(el==='poison')addPoison(2);else e.mark=Math.max(e.mark||0,3)}}
@@ -1490,11 +1535,12 @@ function killEnemy(){
  C.carry=P.carry;C.spill=P.set4.has(7)&&!e.wk?C.over*.5:0;C.over=0;if(has('corpse')&&!e.wk)C.corpse=e.maxHp*.15;{const sp=Math.min(1,(P.spread||0)+(has('plague')?.5:0));if(sp>0&&e.poison>0&&!e.wk)C.pcarry=Math.floor(e.poison*sp)}if(P.set4.has(2))heal(P.hp*.15,'set');
  if(!e.wk){if(hu('mobius'))C.mob=Math.min(6,C.mob+1);if(hu('glutton')){if(C.glutSt!==S.stage){C.glutSt=S.stage;C.glut=0}C.glut=Math.min(30,C.glut+1);heal(P.hp*.08,'set')}}
  const off=C.off?C.off.mul:1,km=e.kind==='elite'?3:e.kind==='mimic'?4:e.kind==='legend'?20:e.kind==='var'?5:1;
- const g=B.monGold(s)*(rcur('poor')?.5:1)*(e.boss?B.boss.gold:1)*km*(e.aff.includes('rich')?5:1)*(1+P.gold)*(has('midas')?2:1)*(S.tb.gold>0?2:1)*(e.bl>=3?1.2:1)*(spOn('hoard')?2:1)*off;
+ const g=B.monGold(s)*(C.grT>0?3:1)*(rcur('poor')?.5:1)*(e.boss?B.boss.gold:1)*km*(e.aff.includes('rich')?5:1)*(1+P.gold)*(has('midas')?2:1)*(S.tb.gold>0?2:1)*(e.bl>=3?1.2:1)*(spOn('hoard')?2:1)*off;
  const x=B.monXp(s)*(e.boss?B.boss.xp:1)*km*Math.max(.1,1+P.xp)*(S.tb.xp>0?2:1)*(evOn('xp')?1.5:1)*off;
  evAdd(1+((e.kind==='gob'&&evOn('gob'))||(e.kind==='mimic'&&evOn('mimic'))?20:0)+(e.boss&&evOn('xp')?10:0)+(e.kind==='elite'&&evOn('mine')?5:0));
  if(e.kind==='gob'){const gb=Math.max(g*100,S.rate.g*120);S.gold+=gb;S.st.gobs++;feed(`🌟 金色哥布林爆出 ${fmt(gb)} 金幣！`);cl('loot',`🌟 金色哥布林爆出 <b>${fmt(gb)}</b> 金幣！`)}
  if(has('jackpot')&&!e.wk&&R()<.02){const b=Math.max(g*10,S.rate.g*30);S.gold+=b;S.ore.gem+=1;if(!C.off){feed(`🎰 大獎！+${fmt(b)} 💎+1`);cl('loot',`🎰 中大獎：+${fmt(b)} 金幣、💎 +1`)}}
+ if(e.boss&&P.taxman&&!e.wk){const b=S.rate.g*P.taxman;if(b>0){S.gold+=b;if(!C.off)cl('loot',`🧾 稅務官：+${fmt(b)} 金幣`)}}
  if(e.kind==='elite')S.st.elites++;
  if(e.kind==='legend'){S.st.legends=(S.st.legends||0)+1;legGain(e.sp.slice(4),off);const gm=10+Math.floor(s/5);S.ore.gem+=gm*off;dropItem(true,4,null);runeGive();feed(`🌟 擊敗傳說徘徊者！💎+${gm}`);cl('loot',`🌟 擊敗傳說徘徊者 ${esc(e.n)}：💎 +${gm}、傳說以上裝備、符文`)}
  if(e.kind==='var'){S.st.vars=(S.st.vars||0)+1;varGain(e);if(rainOn(e.zi)){const f=(e.boss?5:1+(R()<.3?1:0))*off;S.rain=(S.rain||0)+f;if(!C.off)feed(`🌈 彩虹碎片 +${Math.round(f)}`)}S.ore.gem+=1*off;if(R()<.5*off)dropItem(false,2,null)}
@@ -1526,7 +1572,7 @@ function rollRarity(bonus){const w=B.rarW,tot=w.reduce((a,b)=>a+b,0);let r=R()*t
 function makeItem(l,r,slot,set){
  slot=slot||pickA(SLOTS);const it={id:S.itemId++,slot,r,l,p:0,lock:false,afx:[],u:null,el:'phys',heir:false,set:null};
  if(set!=null&&SETS[set]){it.set=set;r=it.r=Math.max(3,Math.min(4,r))}
- if(slot==='weapon'&&R()>.45)it.el=pickA(['fire','ice','thunder','poison','dark']);
+ if(slot==='weapon'&&R()>.45){it.el=pickA(['fire','ice','thunder','poison','dark']);if(r>=2&&R()<.15+.1*r)it.el2=pickA(['fire','ice','thunder','poison','dark'].filter(x=>x!==it.el))}
  rollAfxs(it);
  if(it.set==null&&(r===5||(r===4&&R()<.5))){const pool=Object.keys(UNIQ).filter(k=>UNIQ[k].s===slot&&!UNIQ[k].nd);it.u=pickA(pool)}
  // 史詩以上有機率自帶一個主動技能（等級依物品等級，最高 20）
@@ -1665,7 +1711,7 @@ function dailyEnsure(){const k=dayKey();if(S.daily&&S.daily.day===k)return;const
 const dProg=t=>Math.min(t.g,(S.st[t.k]||0)-t.base);
 function dReward(t){return{gem:2+t.lv*2,gold:Math.max(S.rate.g,B.monGold(S.stage))*600*(1+t.lv*.5)}}
 function dailyClaim(i){const t=S.daily.tasks[i];if(!t||t.claimed||dProg(t)<t.g)return;t.claimed=true;S.gdf=S.gdf||{};S.gdf.daily=1;const r=dReward(t);S.ore.gem+=r.gem;S.gold+=r.gold;S.st.dailies++;log(`📅 完成委託「${t.n}」：💎${r.gem}、💰${fmt(r.gold)}`,'gd')}
-function dailyBonus(){const d=S.daily;if(!d||d.bonus||!d.tasks.every(t=>t.claimed))return;d.bonus=true;const zi=Math.floor(R()*Math.min(10,Math.ceil(S.bestStage/10)));if(S.eggs.length<30)S.eggs.push(R()<.3?ZPETS[zi].r:ZPETS[zi].c);const sl=S.rebirths?Math.max(1,Math.floor(S.soulTotal*.02)):0;S.soul+=sl;S.soulTotal+=sl;log(`📅 今日委託全部完成！獲得 🥚 寵物蛋${sl?`、👻${sl} 魂晶`:''}`,'ac')}
+function dailyBonus(){const d=S.daily;if(!d||d.bonus||!d.tasks.every(t=>t.claimed))return;d.bonus=true;const zi=Math.floor(R()*Math.min(10,Math.ceil(S.bestStage/10)));if(S.eggs.length<30)S.eggs.push(R()<.3?ZPETS[zi].r:ZPETS[zi].c);const sl=S.rebirths?Math.max(1,Math.floor(S.soulTotal*.002)):0;S.soul+=sl;S.soulTotal+=sl;log(`📅 今日委託全部完成！獲得 🥚 寵物蛋${sl?`、👻${sl} 魂晶`:''}`,'ac')}
 // ---- 每週首領（深淵領主） ----
 // 週一 00:00（本機時間）換週；每天 3 次挑戰、每次 60 秒，用總傷害換「深淵印記」
 const WEEK0=new Date(2024,0,1).getTime(),WEEKMS=7*864e5;
@@ -1739,7 +1785,7 @@ const spSpent=()=>Object.values(S.skills).reduce((a,b)=>a+b,0);
 const respecCost=()=>B.monGold(S.maxStage)*20;
 const ACTIVE=Object.keys(SKILLS).filter(k=>!SKILLS[k].p);
 function skOrder(){if(!Array.isArray(S.skOrder))S.skOrder=[];if(!S.skOff||typeof S.skOff!=="object")S.skOff={};const o=S.skOrder.filter((k,i,a)=>ACTIVE.includes(k)&&a.indexOf(k)===i);for(const k of ACTIVE)if(!o.includes(k))o.push(k);S.skOrder=o;return o}
-const skCd=id=>(rcur('slowsk')?2:1)*SKILLS[id].cd*(skBr(id)==='b'&&id==='fireball'?1.5:skBr(id)==='b'&&id==='starfall'?.5:1)*(1-P.cdr)*(hu('timeeater')?.4:1)*(skLv(id)>=30&&!['heal','warcry'].includes(id)?.8:1);
+const skCd=id=>(rcur('slowsk')?2:1)*Math.max(1,SKILLS[id].cd-(id==='prism'&&skLv('prism')>=20?2:0))*(skBr(id)==='b'&&id==='fireball'?1.5:skBr(id)==='b'&&id==='starfall'?.5:1)*(1-P.cdr)*(hu('timeeater')?.4:1)*(skLv(id)>=30&&!['heal','warcry'].includes(id)?.8:1);
 // 技能實際等級＝學習等級與裝備自帶等級取高；能施放＝已學且放進出戰欄位，或由裝備自帶
 const skLv=id=>Math.max(S.skills[id]||0,(P&&P.gsk[id])||0);
 const skSlots=()=>B.skSlots+su('skslot');
@@ -1760,6 +1806,7 @@ function tick(dt){
  if(C.dummy){C.dummy.t-=dt;C.dummy.el+=dt;if(C.dummy.t<=0){dummyEnd(false);return}}
  if(C.wb){C.wb.t-=dt;if(C.wb.t<=0)endWeekly('time')}
  if(C.md){const md=C.md;if(md.type==='trial'||md.type==='raid'||md.type==='gboss'){md.t-=dt;if(md.t<=0){mdEnd(md.type!=='trial','time');}}
+  else if(md.type==='wkb'){md.ft-=dt;if(md.ft<=0){mdEnd(false,'ftime');return}}
   else if(md.choice){md.cT-=dt;if(md.cT<=0){md.swapC=null;md.picks=1;mdPick(pickA(md.choice))}return}
   if(C.md&&hasCurse('flux')&&C.e){C.fluxT=(C.fluxT||0)-dt;if(C.fluxT<=0){C.fluxT=8;const el=pickA(Object.keys(EL));C.e.res={[el]:.9};cl('fx',`🌈 元素亂流：敵人現在抵抗 ${EL[el].join('')}`)}}}
  if(S.autoHold>0){S.autoHold-=dt;if(S.autoHold<=0){S.autoHold=0;S.auto=true;S.failRun=B.failStop-1;cl('fx','⏩ 自動推進恢復，再挑戰一次！')}}
@@ -1789,7 +1836,7 @@ function tick(dt){
  if(C.pq.length){let due=0;C.pq=C.pq.map(x=>x-dt).filter(x=>x>0||(due++,false));if(C.pq.length>60)C.pq=C.pq.slice(-60);for(let i=0;i<due;i++)if(C.e&&R()<P.poisonCh)addPoison(1)}
  let e=C.e;if(e&&e.poison>0){e.pT-=dt;if(e.pT<=0)e.poison=0;else hit(e.poison*.12*P.atk*(1+P.poisonP)*dt*(has('plague')?crit().m:1),'poison','dot')}
  e=C.e;if(e&&e.bT>0){e.bT-=dt;hit(e.burn*(1+P.burnP)*dt*(P.set4.has(3)?crit().m:1),'fire','dot')}
- e=C.e;if(e){if(e.chill>0)e.chill-=dt;if(e.mark>0)e.mark-=dt;if(e.corr>0)e.corr-=dt;if(e.sup>0)e.sup-=dt;if(e.frzImm>0)e.frzImm-=dt;
+ e=C.e;if(e){if(e.chill>0)e.chill-=dt;if(C.grT>0)C.grT-=dt;if(e.mark>0)e.mark-=dt;if(e.corr>0)e.corr-=dt;if(e.sup>0)e.sup-=dt;if(e.frzImm>0)e.frzImm-=dt;
   if(hasCurse('eregen')&&e.md)e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.02*dt);
   if(e.aff.includes('regen'))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.03*dt*(e.poison>0?.5:1));
   if(e.kind==='gob'){e.flee-=dt;if(e.flee<=0){feed('🌟 金色哥布林帶著錢逃走了…');cl('fx','🌟 金色哥布林逃走了…');C.e=null;C.spawnT=B.respawn}}
@@ -1850,6 +1897,7 @@ function dot(k){if(k==='abyss')return BESM.some((m,i)=>besTotal()>=m.n&&!(S.besC
 
 // ===== v17：功能階段性開放與教學 =====
 // 訓練 Lv.30、礦場 Lv.40、轉生 第一次到第 40 關、寵物與深淵 第一次轉生後；其他分頁一開始就有
+const STATN2={rxP:'元素反應傷害',rxCdr:'元素反應冷卻縮減'};
 const UNL={train:{lv:30,d:'等級 30'},mine:{lv:40,d:'等級 40'},rebirth:{st:40,d:'第一次抵達第 40 關'},pets:{reb:1,d:'第一次轉生後'},abyss:{reb:1,d:'第一次轉生後'}};
 const unlMet=k=>{const u=UNL[k];if(!u)return true;return (u.lv?S.level>=u.lv:true)&&(u.st?Math.max(S.bestStage||0,S.maxStage||0)>=u.st:true)&&(u.reb?S.rebirths>=u.reb:true)};
 const tabOpen=k=>!UNL[k]||!!(S.unl&&S.unl[k]);
@@ -2020,7 +2068,7 @@ function eUlt(e){const u=EULT[e.ut],nm=esc(e.n);fxQ('e_'+e.ut);
 // 對付大招可以用的技能（顯示在預警條下面）
 const ULTCOUNTER={thunder:'打斷',chains:'打斷',decoy:'擋下',rewind:'Lv20 無敵'};
 // --- 技能施放（自動與手動共用）---
-function castSkill(id,l){C.skGap=B.skillGap;if(spOn('wisefox')){const o=ACTIVE.filter(k=>k!==id&&C.cd[k]>0);if(o.length)C.cd[pickA(o)]=0}if(hu('timeeater')){const b=S.hp;S.hp=Math.max(1,S.hp-P.hp*.03);if(!C.off)C.htk+=b-S.hp}C.skN=(C.skN||0)+1;C.ovl=(S.skills.overload||0)&&C.skN%6===0?1.5+passAmt(S.skills.overload,4)/100:0;if(C.ovl&&!C.off){feed('💠 法力過載！');cl('fx',`💠 過載：${SKILLS[id].n} 傷害 ×${C.ovl.toFixed(2)}`)}doSkill(id,l);if(S.skills.skecho&&C.e&&R()<.02*S.skills.skecho){if(!C.off)cl('fx',`🔁 技能回響：${SKILLS[id].n} 再放一次`);doSkill(id,l)}C.ovl=0;if(has('spellweave'))for(const k of ACTIVE)if(k!==id&&C.cd[k]>0)C.cd[k]=Math.max(0,C.cd[k]-1);if(P.arcSh>0){C.psh=Math.max(C.psh||0,Math.min(P.hp*.4,(C.psh||0)+P.hp*P.arcSh));C.pshT=Math.max(C.pshT||0,6)}if(id!=='starfall')C.stars=Math.min(starCap(),(C.stars||0)+1);if(S.petEq.includes('fox')&&S.pets.fox&&C.e&&R()<.15){cl('fx','🦊 九尾狐：再放一次！');doSkill(id,l)}if(P.set4.has(8)&&C.e)C.atkT+=.2}
+function castSkill(id,l){C.skGap=B.skillGap;if(spOn('wisefox')){const o=ACTIVE.filter(k=>k!==id&&C.cd[k]>0);if(o.length)C.cd[pickA(o)]=0}if(hu('timeeater')){const b=S.hp;S.hp=Math.max(1,S.hp-P.hp*.03);if(!C.off)C.htk+=b-S.hp}C.skN=(C.skN||0)+1;C.ovl=(S.skills.overload||0)&&C.skN%6===0?1.5+passAmt(S.skills.overload,4)/100:0;if(C.ovl&&!C.off){feed('💠 法力過載！');cl('fx',`💠 過載：${SKILLS[id].n} 傷害 ×${C.ovl.toFixed(2)}`)}doSkill(id,l);if(S.skills.skecho&&C.e&&R()<.02*S.skills.skecho){if(!C.off)cl('fx',`🔁 技能回響：${SKILLS[id].n} 再放一次`);doSkill(id,l)}C.ovl=0;if(has('spellweave'))for(const k of ACTIVE)if(k!==id&&C.cd[k]>0)C.cd[k]=Math.max(0,C.cd[k]-1);if(P.arcSh>0){C.psh=Math.max(C.psh||0,Math.min(P.hp*.4,(C.psh||0)+P.hp*P.arcSh));C.pshT=Math.max(C.pshT||0,6)}if(id!=='starfall')C.stars=Math.min(starCap(),(C.stars||0)+1);if(P.ovfl&&C.lastSkCrit&&R()<P.ovfl){C.cd[id]=0;if(!C.off)feed('🔄 法力溢出：'+SKILLS[id].n+' 冷卻重置')}C.lastSkCrit=0;if(S.petEq.includes('fox')&&S.pets.fox&&C.e&&R()<.15){cl('fx','🦊 九尾狐：再放一次！');doSkill(id,l)}if(P.set4.has(8)&&C.e)C.atkT+=.2}
 const skManual=id=>!!(S.skMan&&S.skMan[id]);
 const starCap=()=>(skLv('starfall')>=10?8:5)+(skBr('starfall')==='a'?4:0);
 // --- 裝備外觀 ---
@@ -2146,7 +2194,7 @@ function itemCard(it,where){
  const setH=st?`<div class="sm sset" style="border-color:${st.c}"><b style="color:${st.c}">${st.i} ${st.n}套裝</b> <span class="mu">已穿 ${sn}/4</span><div class="${sn>=2?'gd':'mu'}">2 件：${st.d2}</div><div class="${sn>=4?'gd':'mu'}">4 件：${st.d4}</div></div>`:'';
  return`<div class="it${st?' isset':''}" style="border-left-color:${rc}"><div class="tagrow">${gsTags(it)}<span class="sb" style="color:${SLOTC[it.slot]};border-color:${SLOTC[it.slot]}">${SLOTI[it.slot]} ${SLOTN[it.slot]}</span><span class="sb" style="color:${rc};border-color:${rc}">${RAR[it.r].n}</span>${st?`<span class="sb" style="color:${st.c};border-color:${st.c}">${st.i} ${st.n}套</span>`:''}${u?`<span class="sb" style="color:${RAR[4].c};border-color:${RAR[4].c}">★ 傳說特效</span>`:''}${it.sk?'<span class="sb" style="color:#6fb6ff;border-color:#6fb6ff">✦ 技能</span>':''}${it.lock?'<span class="sb">🔒</span>':''}<span class="sp"></span>${cmp}</div>
  <div class="nm" style="color:${rc}">${esc(it.n)}${it.p?` +${it.p}`:''}</div>
- <div class="mu sm">物品等級 ${it.l}${it.slot==='weapon'?'・'+EL[it.el].join(''):''}</div><div>${lines.join('　')}</div>
+ <div class="mu sm">物品等級 ${it.l}${it.slot==='weapon'?'・'+EL[it.el].join('')+(it.el2?`＋${EL[it.el2].join('')}<span class="ac">（雙元素：普攻輪流打出，可自己觸發元素反應）</span>`:''):''}</div><div>${lines.join('　')}</div>
  ${it.afx.map(a=>`<div class="sm">${afxLine(a,(it.afl||[]).includes(a[0]),it.r)}</div>`).join('')}${u?`<div class="sm" style="color:${RAR[4].c}">★ ${u.d}</div><div class="sm">${syn}</div>`:''}${skH}${setH}<div class="btns">${btn}</div></div>`;
 }
 function bagPower(it){const eq=Object.assign({},S.equip);eq[it.slot]=it;return powerOf(calcStats(eq))/powerOf(P)-1}
@@ -2345,7 +2393,7 @@ function vPets(){
  <div class="card"><h3>🥚 孵蛋器（${S.incub.length}/${incSlots()}）・蛋庫 ${S.eggs.length}/30</h3>
  ${S.incub.map((x,i)=>{const pd=PETS[x.pid],left=(x.end-now)/1000,tot=PRAR[pd.r].hatch;return`<div class="row" style="margin:6px 0"><span style="color:${PRAR[pd.r].c}">🥚 ${pd.z<0?(pd.r==='m'?'傳奇之蛋':'閃閃發光的蛋'):ZONES[pd.z].n+'的'+PRAR[pd.r].n+'蛋'}</span><span class="sp"></span><span class="mu">剩 ${dur(left)}</span><button data-a="rush" data-v="${i}" ${S.ore.gem<PRAR[pd.r].rush?'disabled':''} title="縮短 1 小時">💎${PRAR[pd.r].rush} 加速 1 小時</button><button data-a="rushAll" data-v="${i}" ${S.ore.gem<PRAR[pd.r].rush?'disabled':''}>💎${PRAR[pd.r].rush*Math.ceil(Math.max(0,left)/3600)} 直接孵化</button></div><div class="bar pt" style="height:10px"><i style="width:${clamp(100-left/tot*100,0,100)}%"></i></div>`}).join('')||'<p class="mu">孵蛋器空著。打怪、探勘、每日委託都可能拿到蛋。</p>'}
  ${S.eggs.length?`<p class="sm">排隊中：${S.eggs.map(p=>`<span style="color:${PRAR[PETS[p].r].c}">🥚</span>`).join('')}</p>`:''}</div>
- ${vFus()}${vLab()}<div class="card"><h3>📖 圖鑑 ${PBASE.filter(k=>S.pets[k]).length}/${PBASE.length}</h3><div class="pgrid">${PBASE.map(id=>petCard(id)).join('')}</div></div>${vPadv()}`;
+ ${vFus()}${vLab()}${(()=>{const own=PBASE.filter(k=>S.pets[k]),miss=PBASE.filter(k=>!S.pets[k]),t=C.petTab==='miss'?'miss':'own',L=t==='own'?own:miss;return`<div class="card"><div class="row"><h3 style="margin:0">📖 圖鑑 ${own.length}/${PBASE.length}</h3><span class="sp"></span><button data-a="petTab" data-v="own" class="${t==='own'?'pri':''}">✅ 已獲得（${own.length}）</button><button data-a="petTab" data-v="miss" class="${t==='miss'?'pri':''}">❔ 未獲得（${miss.length}）</button></div>${t==='miss'?'<p class="sm mu">還沒孵出的寵物：看看牠們在哪一區、哪種怪掉蛋。</p>':''}<div class="pgrid" style="margin-top:6px">${L.map(id=>petCard(id)).join('')||`<span class="mu">${t==='own'?'還沒有寵物':'全部收集完成！🎉'}</span>`}</div></div>`})()}${vPadv()}`;
 }
 // ---- 每日委託 ----
 const gemDayAmt=()=>50+S.bestStage+10*S.rebirths;
@@ -2403,6 +2451,18 @@ function wTrial(){const w=curWeek();let h=w*9301+49297;const pool=WCUR.slice(),c
  const names=['狂亂','荒蕪','扭曲','寂靜','血月','無光','倒影','瘋狂'];return{n:`本週試煉・${names[w%names.length]}之試`,c,u:30,weekly:1,d:`💎 ${300+S.bestStage*2}＋2 個符文＋🪙 300 迴廊幣（每週一次）`}}
 const trDef=id=>id==='w'?wTrial():TRIALS[id];
 const trBase=()=>Math.max(15,S.bestStage-15);
+// ---- 每週流派挑戰：本週強制帶上指定核心天賦，一層一隻敵人往上爬，每層限時 45 秒 ----
+const WKB_EX=['joker','forge','midas','minerage','interest'];
+const wkbPool=()=>TALENTS.filter(t=>t.ks&&!WKB_EX.includes(t.id)).map(t=>t.id);
+const wkbKs=()=>{const p=wkbPool();return p[(curWeek()*7+3)%p.length]};
+const WKBM=[{f:5,d:'💎 200＋最高關卡',g:s=>{S.ore.gem+=200+S.bestStage}},{f:10,d:'2 個符文',g:()=>{runeGive();runeGive()}},{f:15,d:'🥚 隨機寵物蛋',g:()=>{const zi=Math.floor(R()*Math.min(10,Math.ceil(S.bestStage/10)));if(S.eggs.length<30)S.eggs.push(R()<.4?ZPETS[zi].r:ZPETS[zi].c);else S.ore.gem+=300}},{f:20,d:'💎 600 ＋ 流派勳章（永久攻擊、生命 +2%）',g:()=>{S.ore.gem+=600;const k=C.md&&C.md.ks;if(k&&!S.wkbMed.includes(k))S.wkbMed.push(k)}},{f:30,d:'💎 1500 ＋ 👻 魂晶 3',g:()=>{S.ore.gem+=1500;S.soul+=3;S.soulTotal+=3}}];
+function wkbEnsure(){const w=curWeek();if(!S.wkb||S.wkb.week!==w)S.wkb={week:w,best:0,got:[],runs:0};if(!Array.isArray(S.wkbMed))S.wkbMed=[]}
+function vWkb(){wkbEnsure();const k=wkbKs(),t=TALENTS.find(x=>x.id===k),W=S.wkb,cur=C.md&&C.md.type==='wkb',left=(WEEK0+(curWeek()+1)*WEEKMS-Date.now())/1000;
+ return`<div class="card" style="border-color:#ffb648"><h2>🏅 每週流派挑戰</h2><p class="sm mu">本週強制帶上下面這個核心天賦（不用點、也不佔點數），從「最高關卡 −20」開始一層一隻敵人往上爬，每 10 層首領；每層限時 45 秒，過層回復 30% 生命，倒下或超時就結算。${dur(left)} 後換下一個流派。</p>
+ <div class="it" style="border-left-color:#ffb648"><b>${t?t.n:k}</b><div class="sm">${t?t.d(1):''}</div></div>
+ <p>本週最佳 <b class="ac">${W.best}</b> 層｜挑戰 ${W.runs} 次｜流派勳章 <b>${S.wkbMed.length}</b> 枚（攻擊、生命 +${2*S.wkbMed.length}%）</p>
+ <div class="lst">${WKBM.map((m,i)=>`<div class="lrow"><span class="lt">${W.got.includes(i)?'✅':'⬜'} 第 ${m.f} 層：${m.d}</span></div>`).join('')}</div>
+ <p>${cur?`<button data-a="mdQuit">🏳️ 結算離開</button> <span class="sm">第 ${C.md.f+1} 層・剩 ${Math.ceil(C.md.ft)} 秒</span>`:`<button class="pri" data-a="wkbGo" ${mdCan()&&S.bestStage>=40?'':'disabled'}>🏅 開始挑戰</button>${S.bestStage<40?' <span class="bad sm">🔒 最高第 40 關解鎖</span>':''}`}</p></div>`}
 const mdCan=()=>!C.md&&!C.wb&&!C.simming&&S.race;
 const hasCurse=k=>C.md&&C.md.curse&&C.md.curse.includes(k);
 // ---- 深淵迴廊：一路往上爬，每層三選一祝福，倒下就結算迴廊幣 ----
@@ -2417,13 +2477,15 @@ const CSHOP={pow:{n:'迴廊之力',d:'永久攻擊、生命 +2%（每級）',c:n
 function mdStart(type,id){if(!mdCan())return no(C.wb?'深淵領主挑戰中':'現在不能開始');flushAgg();
  const md={type,id,i:0,prev:C.e,q:C.queue,bossT:C.bossT};
  if(type==='trial'){const tr=trDef(id);md.curse=tr.c.slice();md.n=TRN;md.t=md.tmax=TRTIME*(tr.c.includes('haste')?.5:1)*(id==='w'?1.4:1);md.L=trBase()}
+ else if(type==='wkb'){wkbEnsure();md.curse=[];md.f=0;md.L=Math.max(8,S.bestStage-20);md.ks=wkbKs();md.ft=45;md.t=0;S.wkb.runs++}
  else if(type==='raid'||type==='gboss'){md.curse=[];md.t=md.tmax=type==='raid'?RAIDT:GBT;md.dmg=0}
  else{md.curse=[];md.f=0;md.bl={};md.L=corBase();md.choice=null;md.t=0}
  helpUse();C.md=md;C.queue=[];C.bossT=0;C.pend=[];C.atkT=0;C.carry=C.spill=0;C.e=null;recalc();S.hp=P.hp;mdSpawn();tab='battle';
  if(type==='raid')cl('fx',`🤝 <b>世界首領</b>：${RAIDT} 秒內盡量輸出，傷害會加進大家今天的總傷害`);
  else if(type==='trial')cl('fx',`⚔️ <b>${trDef(id).n}</b> 開始！詛咒：${md.curse.map(c=>CURSE[c].split('：')[0]).join('、')}，${md.n} 連戰、限時 ${md.tmax} 秒`);
+ else if(type==='wkb'){const t=TALENTS.find(x=>x.id===md.ks);cl('fx',`🏅 <b>每週流派挑戰</b>：本週流派「${t?t.n:md.ks}」，每層限時 45 秒`)}
  else cl('fx','🌀 進入<b>深淵迴廊</b>！一路往上爬，每層可以選一個祝福');
- feed(type==='trial'?'⚔️ 試煉開始':'🌀 深淵迴廊');try{window.scrollTo(0,0)}catch(e){}}
+ feed(type==='trial'?'⚔️ 試煉開始':type==='wkb'?'🏅 流派挑戰':'🌀 深淵迴廊');try{window.scrollTo(0,0)}catch(e){}}
 function mdSpawn(){const md=C.md;if(!md)return;
  if(md.type==='gboss'){const g=guildOf(),st=gbStage(gbTotal(g)+(md.dmg||0)),zi=(wkNow()+st.k)%10;C.e=mkEnemy(`🏰 公會首領・第 ${st.k+1} 階`,'boss',st.need,B.monAtk(Math.max(5,S.maxStage-10)),[],ZONES[zi].res,0,true,zi);C.e.hp=Math.max(1,st.need-st.into);C.e.rk=st.k+1;C.e.wk=1;C.e.md=1;C.e.emo='🗿';fightStart();return}
  if(md.type==='raid'){const st=raidStage(raidTotal()+(md.dmg||0)),zi=(SOC.day.length+st.k)%10;C.e=mkEnemy(`🌋 世界首領・第 ${st.k+1} 階`,'boss',st.need,B.monAtk(Math.max(5,S.maxStage-15)),[],ZONES[zi].res,0,true,zi);C.e.hp=Math.max(1,st.need-st.into);C.e.rk=st.k+1;C.e.wk=1;C.e.md=1;C.e.emo='🐲';fightStart();return}let hp,atk,n,boss=false,aff=[];const zi=md.type==='trial'?(md.id==='w'?curWeek()%10:md.id%10):Math.floor(md.f/5)%10,z=ZONES[zi];
@@ -2432,6 +2494,7 @@ function mdSpawn(){const md=C.md;if(!md)return;
  C.e=mkEnemy(n,boss?'boss':'norm',hp,atk,aff,z.res,0,boss,zi);C.e.md=1;C.e.emo=emoOf(n.replace(/^.*・/,''));if(aff.includes('shield'))C.e.shield=hp*.3;
  if(hasCurse('flux'))C.fluxT=0;md.hit1=false;fightStart()}
 function mdKill(e){const md=C.md;flushAgg();C.e=null;C.spawnT=.6;if(md.type==='cor'){const f=md.f+1;S.cor.ms=S.cor.ms||[];CORM.forEach((m,i)=>{if(f>=m.f&&!S.cor.ms.includes(i)){S.cor.ms.push(i);if(m.egg){if(S.eggs.length<30)S.eggs.push(m.egg);else S.ore.gem+=500}if(m.gem)S.ore.gem+=m.gem;log(`🌀 迴廊里程碑：第 ${m.f} 層！獲得 ${m.d}`,'ac')}})}
+ if(md.type==='wkb'){md.f++;md.ft=45;heal(P.hp*.3,'skill');wkbEnsure();if(md.f>S.wkb.best)S.wkb.best=md.f;WKBM.forEach((m,i)=>{if(md.f>=m.f&&!S.wkb.got.includes(i)){S.wkb.got.push(i);m.g();recalc();log(`🏅 流派挑戰第 ${m.f} 層：獲得 ${m.d}`,'ac');fxBanner(`🏅 第 ${m.f} 層！`,'leg')}});cl('fx',`🏅 通過第 ${md.f} 層`);return}
  if(md.type==='trial'){md.i++;cl('fx',`⚔️ 試煉 ${md.i}/${md.n}`);if(md.i>=md.n)mdEnd(true,'clear')}
  else{md.f++;const f=md.f;if(corCombo('undying'))S.hp=P.hp;else heal(P.hp*(corBl('rest')?.4:.15),'skill');if(f>(S.cor.best||0)){S.cor.best=f}
   const ks=Object.keys(BLESS),c=[];while(c.length<3){const k=pickA(ks);if(!c.includes(k))c.push(k)}md.choice=c;md.cT=20;C.spawnT=999;md.picks=1;md.sp=null;
@@ -2445,9 +2508,10 @@ function mdSwap(ok){const md=C.md;if(!md||!md.swapC)return;if(ok){md.curse.push(
 function mdPick(k){const md=C.md;if(!md||!md.choice||!md.choice.includes(k))return;md.bl[k]=(md.bl[k]||0)+1;md.swapC=null;if((md.picks||1)>1){md.picks--;md.choice=md.choice.filter(x=>x!==k);while(md.choice.length<3){const n=pickA(Object.keys(BLESS));if(!md.choice.includes(n))md.choice.push(n)}recalc();cl('fx',`🌀 獲得祝福：${BLESS[k][0]}，還可以再選 ${md.picks} 個`);return}md.choice=null;recalc();if(k==='glass'||k==='hp')S.hp=Math.min(S.hp,P.hp);cl('fx',`🌀 獲得祝福：${BLESS[k][0]}（${BLESS[k][1]}）`);C.spawnT=.3}
 function mdEnd(win,why){const md=C.md;if(!md)return;C.md=null;flushAgg();C.pend=[];C.atkT=0;C.carry=C.spill=0;
  C.e=md.prev&&md.prev.hp>0?md.prev:null;C.queue=md.q||[];C.bossT=C.e&&C.e.boss?md.bossT:0;if(!C.e)C.spawnT=B.respawn;recalc();S.hp=P.hp;
- const why2={time:'時間到',dead:'你倒下了',away:'你離開了遊戲',quit:'主動放棄',clear:'全部擊敗'}[why]||'';
+ const why2={time:'時間到',ftime:'這層超過 45 秒',dead:'你倒下了',away:'你離開了遊戲',quit:'主動放棄',clear:'全部擊敗'}[why]||'';
  if(md.type==='gboss'){const m=gbMine();m.dmg+=md.dmg;m.tries++;log(`🏰 公會首領：這次造成 ${fmt(md.dmg)} 傷害（本週累計 ${fmt(m.dmg)}）`,'gd');if(SOC.uid&&m.g)socSet('gboss/'+SOC.uid,{g:m.g,w:m.w,dmg:m.dmg,name:clip(socName(),16),at:Date.now()});save();return}
  if(md.type==='raid'){const r=raidMine();r.dmg+=md.dmg;r.tries++;S.rec=S.rec||{};if(md.dmg>(S.rec.raid||0))S.rec.raid=md.dmg;log(`🤝 世界首領：這次造成 ${fmt(md.dmg)} 傷害（今天累計 ${fmt(r.dmg)}）`,'gd');if(SOC.uid)socSet('raid/'+SOC.uid,{day:r.day,dmg:r.dmg,tries:r.tries,name:clip(socName(),16),g:(S.soc&&S.soc.guild)||null,at:Date.now()});save();return}
+ if(md.type==='wkb'){log(`🏅 流派挑戰結束（${why2}）：爬到第 ${md.f} 層（本週最佳 ${S.wkb.best}）`,md.f>=10?'ac':'');save();return}
  if(md.type==='trial'&&md.id==='w'){const tr=wTrial(),wk=curWeek();if(win){{S.rec=S.rec||{};const tt=md.tmax-md.t;if(!S.rec.trw||tt<S.rec.trw)S.rec.trw=+tt.toFixed(1)}if(!S.wtr||S.wtr.week!==wk){S.wtr={week:wk,done:1};const g=300+S.bestStage*2;S.ore.gem+=g;runeGive();runeGive();S.cor.coin+=300;log(`⚔️ ${tr.n} 通過！本週獎勵：💎${g}、2 個符文、🪙300`,'ac');fxBanner('⚔️ 本週試煉通過！','leg')}else{S.wtr.done++;const g=50+Math.floor(S.bestStage/4);S.ore.gem+=g;log(`⚔️ ${tr.n} 再次通過：💎 ${g}`)}}else log(`⚔️ ${tr.n} 失敗（${why2}），打到第 ${md.i+1}/${md.n} 戰`,'bad');save();return}
  if(md.type==='trial'){const tr=TRIALS[md.id];S.trial=S.trial||{};const first=win&&!S.trial[md.id];
   if(win){S.trial[md.id]=(S.trial[md.id]||0)+1;{S.rec=S.rec||{};const tt=md.tmax-md.t,k='tr'+md.id;if(!S.rec[k]||tt<S.rec[k])S.rec[k]=+tt.toFixed(1)}let msg='';if(first){const r=tr.r;if(r.egg){if(S.eggs.length<30)S.eggs.push(r.egg);else S.ore.gem+=500}if(r.gem)S.ore.gem+=r.gem;if(r.tp)S.trialTp=(S.trialTp||0)+r.tp;msg=`首次通過獎勵：${tr.d}`}else{const g=100+Math.floor(S.bestStage/2);S.ore.gem+=g;msg=`重複通過：💎 ${g}`}
@@ -2526,7 +2590,7 @@ function vColl(){const lg=LEG.map(l=>{const n=l.n,x=LEGM[n],lv=legLv(n),k=legKil
  <div class="items" style="margin-top:8px">${lg}</div></div>
  <div class="card"><h2>🌈 彩色變種圖鑑</h2><div class="fighter" style="margin:6px 0;border-color:#ff8ad8"><b>🌈 本週彩色挑戰：${rainZone()+1}. ${ZONES[rainZone()].n}</b>（每一輪的這一區都算）<div class="sm">在這一區戰鬥時彩色變種出現率 ×10，打倒彩色變種會掉 🌈 彩虹碎片。剩 ${dur(rainLeft()/1000)}｜持有碎片 <b>${rainN()}</b></div><div class="sm mu">碎片用途：寵物頁把彩色寵物升級（最高 Lv.5，效果最高 ×1.65），或花 ${SHNEW} 片把任何一隻寵物變成彩色。</div>${zoneOf(S.stage).zi===rainZone()||C.md||C.wb?'':`<button data-a="rainGo" style="margin-top:6px">🗺️ 前往 ${ZONES[rainZone()].n}</button>`}</div><p class="sm mu">一般怪有 1% 機率是彩色變種（金幣、經驗 ×5）。打倒就會在這裡點亮，集滿一個區域的 5 種，就能把那一區的一隻寵物變成彩色（效果 ×1.25，沒有的會直接給你）。已點亮 ${Object.keys(S.varS||{}).length}/50。</p>
  <div class="items" style="margin-top:8px">${vz}</div></div>`}
-function vAbyss(){return vTrial()+vCor()+vRune()+vBes()+vColl()}
+function vAbyss(){return vWkb()+vTrial()+vCor()+vRune()+vBes()+vColl()}
 // ---- 公會分頁 ----
 function vGuild(){const on=SOC.st==='ok',ro=SOC.ro,r=raidMine(),tot=raidTotal(),st=raidStage(tot),g=guildOf();
  const head=`<div class="card"><h2>🤝 公會與共鬥</h2>${on?`<p class="sm">${ro?`<span class="bad">👀 唯讀：${esc(SOC.msg||'你目前的分享權限只能觀看')}。請作品擁有者在分享選單把你設成 Contributor（同組織）或用 email 邀請成 Editor（組織外）。</span>`:`<span class="gd">● 已連線</span>${SOC.backend==='firebase'?'（App 伺服器）':''}，和所有玩家共享。`}${SOC.msg&&!ro?` <span class="mu">（${esc(SOC.msg)}）</span>`:''}</p>`:`<p class="sm bad">${SOC.msg?esc(SOC.msg)+'。':''}多人功能需要在 Claude 網頁版登入後開啟，或在 App 版填入 Firebase 設定（見 App 說明文件）。沒有連線時，世界首領可以單人打，好友卡和禮物碼也照樣能用。</p>`}
@@ -2815,7 +2879,7 @@ const ACT={
  soulMax:v=>{const s=SOUL[v];if(!s)return;const n=multi(()=>ACT.soul(v),()=>su(v),200);if(!n)return ACT.soul(v);log(`👻 ${s.n} 升了 ${n} 級（Lv.${su(v)}）`)},
  rebirth:()=>{if(soulGain()>=1){C.rbCur=(S.rcur||[]).slice();raceModal(true)}},
  doRebirth:v=>{const g=soulGain();if(g<1||!RACES[v])return;if(C.wb)endWeekly('away');if(C.md)mdEnd(false,'away');const first=S.rebirths===0;const o=S,ns=newState(),kept={};let n=0;for(const s of SLOTS){const it=o.equip[s];if(it&&it.heir&&n<su('keep')){kept[s]=it;n++}}
-  for(const k of ['soulUp','mine','ore','itemId','st','autoSalv','autoTrain','bestStage','ach','pets','petEq','eggs','incub','daily','ui','weekly','marks','markUp','skOrder','skEq','skMan','skBr','relics','leg','varS','varC','rain','unl','tut','gd','gdf','sign','padv','gearSets','bes','besClaim','trial','trialTp','cor','runes','fus','wtr','rec','soc','raidD','ev','friends','bagUp'])ns[k]=o[k];
+  for(const k of ['soulUp','mine','ore','itemId','st','autoSalv','autoTrain','bestStage','ach','pets','petEq','eggs','incub','daily','ui','weekly','marks','markUp','skOrder','skEq','skMan','skBr','wkb','wkbMed','relics','leg','varS','varC','rain','unl','tut','gd','gdf','sign','padv','gearSets','bes','besClaim','trial','trialTp','cor','runes','fus','wtr','rec','soc','raidD','ev','friends','bagUp'])ns[k]=o[k];
   Object.assign(ns,{rcur:(C.rbCur||[]).filter(k=>RCUR[k]),race:v,soul:o.soul+g,soulTotal:o.soulTotal+g,rebirths:o.rebirths+1,races:o.races.includes(v)?o.races:o.races.concat(v)});
   for(const s in kept)ns.equip[s]=kept[s];const st=Math.max(1,Math.min(1+5*su('start'),Math.floor(o.maxStage/2)));ns.stage=ns.maxStage=st;
   S=ns;C=newC();recalc();S.hp=P.hp;spawn();modal('');tab='battle';log(`🔁 第 ${S.rebirths} 次轉生！成為 ${RACES[v].i}${RACES[v].n}，獲得 👻${g}${first?'（首次加碼 ×3）':''}`,'ac');if(S.rcur.length){log(`😈 本輪詛咒：${S.rcur.map(k=>RCUR[k].n).join('、')}（下次轉生魂晶 ×${rcurMul(S.rcur).toFixed(2)}）`,'ac');S.st.rcurMax=Math.max(S.st.rcurMax||0,S.rcur.length)}
@@ -2823,6 +2887,8 @@ const ACT={
   log('💾 小提醒：存檔只在這個瀏覽器裡，記得到轉生頁「匯出存檔」備份','mu');save()},
  dummy:()=>{modal('');dummyStart()},
  dummyStop:()=>dummyEnd(true),
+ wkbGo:()=>{if(S.bestStage<40)return no('最高第 40 關解鎖');mdStart('wkb')},
+ petTab:v=>{C.petTab=v==='miss'?'miss':'own'},
  rcTog:v=>{if(!RCUR[v])return;const a=C.rbCur||(C.rbCur=[]);const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);raceModal(true)},
  pickRace:v=>{if(!RACES[v])return;S.race=v;if(!S.races.includes(v))S.races.push(v);recalc();S.hp=P.hp;modal('');log(`${RACES[v].i} 你以「${RACES[v].n}」的身分踏入深淵。`,'ac');dailyEnsure();save()},
  closeModal:()=>{C.rf=null;C.rfId=null;C.rfUpAsk=false;C.rfMsg='';modal('')},
