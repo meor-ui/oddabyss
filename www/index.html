@@ -975,10 +975,12 @@ const ACH=[
  A('m3','挖穿地球','礦坑深度 100',()=>S.mine.maxDepth>=100,{mine:.3}),
  A('ex1','探險家','完成 10 次探勘',()=>S.st.exps>=10,{mine:.1}),
  A('ex2','遠征隊長','完成 50 次探勘',()=>S.st.exps>=50,{drop:.05}),
- A('r1','輪迴之始','轉生 1 次',()=>S.rebirths>=1,{atkP:.02,hpP:.02}),
- A('r2','輪迴常客','轉生 5 次',()=>S.rebirths>=5,{atkP:.04,hpP:.04}),
- A('r3','輪迴 VIP','轉生 10 次',()=>S.rebirths>=10,{atkP:.06,hpP:.06}),
- A('r4','輪迴終身會員','轉生 25 次',()=>S.rebirths>=25,{atkP:.1,hpP:.1}),
+ A('r1','輪迴之始','轉生 1 次',()=>S.rebirths>=1,{tp:1}),
+ A('r2','輪迴常客','轉生 5 次',()=>S.rebirths>=5,{tp:2}),
+ A('r3','輪迴 VIP','轉生 10 次',()=>S.rebirths>=10,{tp:3}),
+ A('r5','輪迴老手','轉生 15 次',()=>S.rebirths>=15,{tp:4}),
+ A('r6','輪迴宗師','轉生 20 次',()=>S.rebirths>=20,{tp:4}),
+ A('r4','輪迴終身會員','轉生 25 次',()=>S.rebirths>=25,{tp:5}),
  A('race','百變怪','玩過 5 個不同種族',()=>S.races.length>=5,{gold:.1}),
  A('race2','全種族制霸','玩過全部 9 個種族',()=>S.races.length>=9,{atkP:.1}),
  A('d1','死亡是最好的老師','陣亡 10 次',()=>S.st.deaths>=10,{xp:.05}),
@@ -1775,8 +1777,8 @@ function buyOffer(i){
   else{roomFor(5);const it=makeItem(S.maxStage,5);trackRar(5);S.bag.push(it);log(`❓ 神秘盒：<span style="color:${RAR[5].c}">神話！${esc(it.n)}</span>`,'ac')}}
 }
 // ---- 點數 ----
-// 天賦點、技能點只來自升級與轉生（v18.8 拿掉魂晶商店、成就、試煉的點數）
-const tpTotal=()=>Math.floor(S.level/2)+3*S.rebirths;
+// 天賦點、技能點只來自升級與轉生（v18.8 拿掉魂晶商店、試煉的點數；轉生次數成就 1/5/10/15/20/25 次額外給天賦點）
+const tpTotal=()=>Math.floor(S.level/2)+3*S.rebirths+achTp();
 const brPts=b=>TALENTS.filter(t=>t.b===b).reduce((a,t)=>a+(S.tal[t.id]||0)*t.cost,0);
 const tpSpent=()=>BR.reduce((a,b)=>a+brPts(b.id),0);
 const spTotal=()=>S.level-1+(S.race==='human'?Math.floor(S.level/5):0);
@@ -2915,7 +2917,7 @@ window.addEventListener('pagehide',()=>{cloudPush()});
 // ================= 啟動 =================
 function pointFix(){let m=[];if(spSpent()>spTotal()){S.skills={};m.push('技能')}if(tpSpent()>tpTotal()){S.tal={};m.push('天賦')}
  if(S.ptRefund){log(`👻 魂晶商店的「天賦精通」「肌肉記憶」已移除，退還 👻${fmt(S.ptRefund)} 魂晶`,'ac');S.ptRefund=0}
- if(m.length){recalc();log(`🔄 天賦點、技能點現在只能靠升級和轉生取得；你的${m.join('、')}點數超過新的上限，已經免費重置，請重新分配`,'ac');setTimeout(()=>modal(`<h3>🔄 ${m.join('、')}已重置</h3><p>天賦點和技能點現在只能從<b>升級</b>和<b>轉生</b>取得（魂晶商店、成就、試煉不再給點數）。你目前已分配的點數超過新上限，所以免費幫你重置了，請重新分配。</p><p class="sm mu">魂晶商店那兩項花掉的魂晶已經全部退還。</p><div class="row"><button class="pri" data-a="closeModal">知道了</button></div>`),800)}}
+ if(m.length){recalc();log(`🔄 天賦點、技能點現在只能靠升級和轉生取得；你的${m.join('、')}點數超過新的上限，已經免費重置，請重新分配`,'ac');setTimeout(()=>modal(`<h3>🔄 ${m.join('、')}已重置</h3><p>天賦點和技能點現在只能從<b>升級</b>和<b>轉生</b>取得（轉生 1／5／10／15／20／25 次的成就額外給天賦點；魂晶商店、試煉不再給點數）。你目前已分配的點數超過新上限，所以免費幫你重置了，請重新分配。</p><p class="sm mu">魂晶商店那兩項花掉的魂晶已經全部退還。</p><div class="row"><button class="pri" data-a="closeModal">知道了</button></div>`),800)}}
 const loaded=load();recalc();pointFix();
 if(!S.hp||S.hp<=0||S.hp>P.hp)S.hp=P.hp;
 expZone=S.mine.zone;
