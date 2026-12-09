@@ -321,13 +321,13 @@ body.anim #b-spe.hit .gi.pic,body.anim #b-spp.hurt .gi.pic{animation:hitM .26s e
 body.anim .stk span.up{animation:stkUp .35s ease-out}@keyframes stkUp{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 .skc .skb.gear{border-style:dashed}
 button.pri .mu,button.pri .gd{color:inherit;opacity:.85}.skbr{margin-top:6px;padding:6px;border:1px dashed #c77dff66;border-radius:8px}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="怪誕深淵">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="firebase-config.js"></script>
-</style>
 </head>
 <body>
 <header id="top"></header>
@@ -2928,13 +2928,13 @@ if(loaded&&S.race){
  if(dt>60)runOffline(Math.min(dt,B.offCap+4*3600*su('offline')),true,()=>renderView());else spawn();
 }
 if(!S.race)raceModal(false);
+setInterval(loop,100);
+cloudInit();
+}
 </script>
 <script>
 // 安裝成 App（PWA）後離線也能玩：註冊 service worker 快取遊戲檔案
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.Capacitor){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
-setInterval(loop,100);
-cloudInit();
-}
 </script>
 </body>
 </html>
