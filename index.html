@@ -806,8 +806,6 @@ const TRAIN={
  drop:{n:'🍀 尋寶訓練',d:'掉寶率 +2%',c:n=>300*Math.pow(1.3,n),max:50},
 };
 const SOUL={
- tp:{n:'天賦精通',d:'+2 天賦點',c:n=>Math.ceil(10*Math.pow(2,n))},
- sp:{n:'肌肉記憶',d:'+3 技能點',c:n=>Math.ceil(8*Math.pow(1.9,n))},
  autotrain:{n:'自動訓練',d:'解鎖訓練頁的「自動訓練」，離線也會幫你花錢升級',c:()=>15,max:1},
  keep:{n:'傳承欄位',d:'轉生時保留 1 件標記「傳承」的裝備（含強化）',c:n=>Math.ceil(25*Math.pow(3,n)),max:5},
  start:{n:'跳關起步',d:'轉生後從第 +5 關開始（不超過最高紀錄一半）',c:n=>Math.ceil(6*Math.pow(1.8,n)),max:20},
@@ -977,10 +975,10 @@ const ACH=[
  A('m3','挖穿地球','礦坑深度 100',()=>S.mine.maxDepth>=100,{mine:.3}),
  A('ex1','探險家','完成 10 次探勘',()=>S.st.exps>=10,{mine:.1}),
  A('ex2','遠征隊長','完成 50 次探勘',()=>S.st.exps>=50,{drop:.05}),
- A('r1','輪迴之始','轉生 1 次',()=>S.rebirths>=1,{tp:1}),
- A('r2','輪迴常客','轉生 5 次',()=>S.rebirths>=5,{tp:2}),
- A('r3','輪迴 VIP','轉生 10 次',()=>S.rebirths>=10,{tp:3}),
- A('r4','輪迴終身會員','轉生 25 次',()=>S.rebirths>=25,{tp:5}),
+ A('r1','輪迴之始','轉生 1 次',()=>S.rebirths>=1,{atkP:.02,hpP:.02}),
+ A('r2','輪迴常客','轉生 5 次',()=>S.rebirths>=5,{atkP:.04,hpP:.04}),
+ A('r3','輪迴 VIP','轉生 10 次',()=>S.rebirths>=10,{atkP:.06,hpP:.06}),
+ A('r4','輪迴終身會員','轉生 25 次',()=>S.rebirths>=25,{atkP:.1,hpP:.1}),
  A('race','百變怪','玩過 5 個不同種族',()=>S.races.length>=5,{gold:.1}),
  A('race2','全種族制霸','玩過全部 9 個種族',()=>S.races.length>=9,{atkP:.1}),
  A('d1','死亡是最好的老師','陣亡 10 次',()=>S.st.deaths>=10,{xp:.05}),
@@ -1032,7 +1030,7 @@ function normalize(o){const d=newState(),s=Object.assign(newState(),o||{});for(c
  s.cor=Object.assign(d.cor,(o&&o.cor&&typeof o.cor==='object')?o.cor:{});if(!s.cor.up||typeof s.cor.up!=='object')s.cor.up={};if(!Array.isArray(s.cor.ms))s.cor.ms=[];
  if(!s.runes||!Array.isArray(s.runes.inv)||!Array.isArray(s.runes.grid)||s.runes.grid.length!==9)s.runes=d.runes;s.runes.inv=s.runes.inv.filter(x=>x&&RUNE[x.t]);s.runes.grid=s.runes.grid.map(x=>x&&RUNE[x.t]?x:null);
  if(!s.soc||typeof s.soc!=='object')s.soc=d.soc;if(!Array.isArray(s.friends))s.friends=[];if(!Array.isArray(s.fus))s.fus=[];s.fus=s.fus.filter(f=>f&&PETS[f.a]&&PETS[f.b]);for(const k of ['bes','trial'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};if(!Array.isArray(s.besClaim))s.besClaim=[];
- if(!Array.isArray(s.padv))s.padv=[];if(!Array.isArray(s.rcur))s.rcur=[];if(!Array.isArray(s.wkbMed))s.wkbMed=[];s.rcur=s.rcur.filter(k=>RCUR[k]);s.padv=s.padv.filter(x=>x&&s.pets&&s.pets[x.pet]&&x.end>0);if(s.sign&&typeof s.sign!=='object')s.sign=null;unlMigrate(s);for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC','unl','tut','skBr'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
+ if(!Array.isArray(s.padv))s.padv=[];if(!Array.isArray(s.rcur))s.rcur=[];if(s.soulUp&&(s.soulUp.tp||s.soulUp.sp)){let back=0;for(let i=0;i<(s.soulUp.tp||0);i++)back+=Math.ceil(10*Math.pow(2,i));for(let i=0;i<(s.soulUp.sp||0);i++)back+=Math.ceil(8*Math.pow(1.9,i));delete s.soulUp.tp;delete s.soulUp.sp;s.soul=(s.soul||0)+back;s.ptRefund=(s.ptRefund||0)+back}if(!Array.isArray(s.wkbMed))s.wkbMed=[];s.rcur=s.rcur.filter(k=>RCUR[k]);s.padv=s.padv.filter(x=>x&&s.pets&&s.pets[x.pet]&&x.end>0);if(s.sign&&typeof s.sign!=='object')s.sign=null;unlMigrate(s);for(const k of ['ach','soulUp','skills','tal','pets','markUp','skOff','relics','skMan','leg','varS','varC','unl','tut','skBr'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))s[k]={};
  for(const k of ['races','bag','petEq','eggs','incub','skOrder'])if(!Array.isArray(s[k]))s[k]=[];if(!Array.isArray(s.mine.exp))s.mine.exp=[];if(!Array.isArray(s.autoSalv))s.autoSalv=d.autoSalv;
  if(!s.mine.maxDepth||s.mine.maxDepth<s.mine.depth)s.mine.maxDepth=s.mine.depth;if(!MZ[s.mine.zone])s.mine.zone='copper';
  if(s.race&&!RACES[s.race])s.race='human';const fix=it=>{if(it&&it.sk&&it.sk.id==='absorb')it.sk.id='chains';if(it&&it.sk&&(!SKILLS[it.sk.id]||SKILLS[it.sk.id].p||!(it.sk.lv>0)))it.sk=null;if(it&&it.u&&!UNIQ[it.u])it.u=null;if(it&&(it.set==null||!SETS[it.set]))it.set=null;return it};s.bag=s.bag.filter(Boolean).map(fix);for(const k of SLOTS)fix(s.equip[k]);
@@ -1157,7 +1155,7 @@ function adoptCloud(d){
  if(C.simming){SYNC.pend=d;return}
  let o=null;try{o=JSON.parse(d.save)}catch(e){}
  if(!o||typeof o!=='object'||!('level' in o))return;
- SYNC.ask=null;SYNC.hold=false;S=normalize(o);S.syncBase=d.at;S.activeSec=0;C=newC();recalc();if(!S.hp||S.hp<=0||S.hp>P.hp)S.hp=P.hp;modal('');
+ SYNC.ask=null;SYNC.hold=false;S=normalize(o);S.syncBase=d.at;S.activeSec=0;C=newC();recalc();pointFix();if(!S.hp||S.hp<=0||S.hp>P.hp)S.hp=P.hp;modal('');
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  log(`☁️ 已載入雲端上較新的進度（${new Date(d.at).toLocaleString()}，Lv.${S.level}、最高 ${S.bestStage} 關）`,'ac');
  if(!S.race){raceModal(false);return}
@@ -1777,10 +1775,11 @@ function buyOffer(i){
   else{roomFor(5);const it=makeItem(S.maxStage,5);trackRar(5);S.bag.push(it);log(`❓ 神秘盒：<span style="color:${RAR[5].c}">神話！${esc(it.n)}</span>`,'ac')}}
 }
 // ---- 點數 ----
-const tpTotal=()=>Math.floor(S.level/2)+3*S.rebirths+2*su('tp')+achTp()+(S.trialTp||0);
+// 天賦點、技能點只來自升級與轉生（v18.8 拿掉魂晶商店、成就、試煉的點數）
+const tpTotal=()=>Math.floor(S.level/2)+3*S.rebirths;
 const brPts=b=>TALENTS.filter(t=>t.b===b).reduce((a,t)=>a+(S.tal[t.id]||0)*t.cost,0);
 const tpSpent=()=>BR.reduce((a,b)=>a+brPts(b.id),0);
-const spTotal=()=>S.level-1+(S.race==='human'?Math.floor(S.level/5):0)+3*su('sp');
+const spTotal=()=>S.level-1+(S.race==='human'?Math.floor(S.level/5):0);
 const spSpent=()=>Object.values(S.skills).reduce((a,b)=>a+b,0);
 const respecCost=()=>B.monGold(S.maxStage)*20;
 const ACTIVE=Object.keys(SKILLS).filter(k=>!SKILLS[k].p);
@@ -2441,7 +2440,7 @@ const TRIALS=[
  {n:'亂流之試',c:['flux'],u:50,r:{egg:'unicorn',st:{elem:.1}},d:'🦄 獨角獸蛋＋永久元素傷害 +10%'},
  {n:'枯竭之試',c:['noheal','giant'],u:60,r:{gem:1000,st:{atkP:.1}},d:'💎 1000＋永久攻擊 +10%'},
  {n:'急迫之試',c:['haste','glass'],u:80,r:{gem:1500,st:{spdP:.05}},d:'💎 1500＋永久攻速 +5%'},
- {n:'深淵之試',c:['noatk','glass','flux','noheal'],u:100,r:{gem:3000,tp:3,st:{atkP:.15,hpP:.15}},d:'💎 3000＋天賦點 +3＋永久攻擊、生命 +15%'}];
+ {n:'深淵之試',c:['noatk','glass','flux','noheal'],u:100,r:{gem:3000,st:{atkP:.2,hpP:.2}},d:'💎 3000＋永久攻擊、生命 +20%'}];
 const TRN=8,TRTIME=150;
 // 每週試煉：依週數固定抽 3 個詛咒（含每週限定詛咒），每週第一次通過給獎勵
 Object.assign(CURSE,{espd:'💢 狂躁：敵人攻速 ×2',eregen:'🧟 再生：敵人每秒回復 2% 生命',nocrit:'🌫️ 迷霧：你無法暴擊',mirror:'🪞 反射：你造成傷害的 2% 反彈給你（每秒最多 4% 最大生命，不會致死）'});
@@ -2898,7 +2897,7 @@ const ACT={
  export:()=>{let t='';try{t=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}modal(`<h2>匯出存檔</h2><p class="sm mu">把這串文字複製起來保存，之後可以在任何裝置匯入。</p><textarea readonly id="exp">${esc(t)}</textarea><p><button data-a="copy">複製</button> <button data-a="closeModal">關閉</button></p>`)},
  copy:()=>{const t=$('exp');if(!t)return;try{navigator.clipboard.writeText(t.value).then(()=>log('📋 已複製存檔'),()=>{t.select()})}catch(e){t.select()}},
  import:()=>modal(`<h2>匯入存檔</h2><textarea id="imp" placeholder="貼上存檔字串"></textarea><p><button class="pri" data-a="doImport">匯入</button> <button data-a="closeModal">取消</button></p>`),
- doImport:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!o||typeof o!=='object'||!('level' in o))throw 0;S=normalize(o);S.syncBase=0;S.activeSec=999;C=newC();recalc();S.hp=P.hp;modal('');log('📥 匯入成功');SYNC.dirty=true;if(S.race){spawn();save()}else raceModal(false)}catch(e){log('匯入失敗：存檔格式錯誤','bad')}},
+ doImport:()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('imp').value.trim()))));if(!o||typeof o!=='object'||!('level' in o))throw 0;S=normalize(o);S.syncBase=0;S.activeSec=999;C=newC();recalc();pointFix();S.hp=P.hp;modal('');log('📥 匯入成功');SYNC.dirty=true;if(S.race){spawn();save()}else raceModal(false)}catch(e){log('匯入失敗：存檔格式錯誤','bad')}},
  wipe:()=>modal(`<h2>確定刪檔？</h2><p>所有進度（含轉生、魂晶、寵物）都會消失，無法復原。${SYNC.ref?'選好種族後，雲端存檔也會被新的進度取代。':''}</p><p><button class="pri" data-a="doWipe">確定刪除</button> <button data-a="closeModal">取消</button></p>`),
  doWipe:()=>{try{localStorage.removeItem(KEY)}catch(e){}S=newState();S.syncBase=Date.now();C=newC();LOG=[];recalc();spawn();tab='battle';raceModal(false)},
 };
@@ -2914,7 +2913,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();clo
 window.addEventListener('pagehide',()=>{cloudPush()});
 
 // ================= 啟動 =================
-const loaded=load();recalc();
+function pointFix(){let m=[];if(spSpent()>spTotal()){S.skills={};m.push('技能')}if(tpSpent()>tpTotal()){S.tal={};m.push('天賦')}
+ if(S.ptRefund){log(`👻 魂晶商店的「天賦精通」「肌肉記憶」已移除，退還 👻${fmt(S.ptRefund)} 魂晶`,'ac');S.ptRefund=0}
+ if(m.length){recalc();log(`🔄 天賦點、技能點現在只能靠升級和轉生取得；你的${m.join('、')}點數超過新的上限，已經免費重置，請重新分配`,'ac');setTimeout(()=>modal(`<h3>🔄 ${m.join('、')}已重置</h3><p>天賦點和技能點現在只能從<b>升級</b>和<b>轉生</b>取得（魂晶商店、成就、試煉不再給點數）。你目前已分配的點數超過新上限，所以免費幫你重置了，請重新分配。</p><p class="sm mu">魂晶商店那兩項花掉的魂晶已經全部退還。</p><div class="row"><button class="pri" data-a="closeModal">知道了</button></div>`),800)}}
+const loaded=load();recalc();pointFix();
 if(!S.hp||S.hp<=0||S.hp>P.hp)S.hp=P.hp;
 expZone=S.mine.zone;
 renderTop();renderView();renderLog();
@@ -2924,13 +2926,13 @@ if(loaded&&S.race){
  if(dt>60)runOffline(Math.min(dt,B.offCap+4*3600*su('offline')),true,()=>renderView());else spawn();
 }
 if(!S.race)raceModal(false);
-setInterval(loop,100);
-cloudInit();
-}
 </script>
 <script>
 // 安裝成 App（PWA）後離線也能玩：註冊 service worker 快取遊戲檔案
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.Capacitor){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+setInterval(loop,100);
+cloudInit();
+}
 </script>
 </body>
 </html>
